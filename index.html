@@ -34,6 +34,11 @@
 <select id="tiles"><option value="street">Street map</option><option value="topo">Topographic</option><option value="sat">Satellite</option></select>
 </div>
 <div class="stats" id="stats">Loading the latest FCC license data…</div><div id="map"></div>
+<div class="net-card" id="searchResults" style="margin:12px;padding:16px;background:#fff;border:1px solid #d7deea;border-radius:10px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:0 0 4px;font-size:18px">Search Results</h2><div id="resultCount" class="net-muted">Enter a search or choose filters to list matching records.</div></div><button class="net-btn" id="downloadSearchResults" type="button" disabled>Download Results (CSV)</button></div>
+ <div class="net-table-wrap"><table class="net-table"><thead><tr><th>Call Sign</th><th>Licensee Name</th><th>City</th><th>County</th><th>ZIP</th><th>FCC Record</th></tr></thead><tbody id="searchResultRows"><tr><td colspan="6">Loading FCC records…</td></tr></tbody></table></div>
+ <p class="net-muted">The list follows your current search, county, and city filters. Download it as a CSV spreadsheet that opens in Excel or other spreadsheet programs.</p>
+</div>
 <div class="note">Source: FCC Universal Licensing System (GMRS). Addresses shown are FCC licensee mailing addresses, not verified radio or transmitter locations. Exact street-address geocoding may be unavailable for PO boxes or incomplete addresses. Public FCC records can contain personal mailing information. Map tiles © their respective providers.</div>
 </section>
 <section id="netSection" class="net-panel"><h2>GMRS Net Control Check-In Logger</h2>
@@ -94,11 +99,18 @@ const cluster=L.markerClusterGroup({chunkedLoading:true});map.addLayer(cluster);
 let records=[];window.records=records;
 const norm=s=>(s||'').toString().toLowerCase().trim();
 function popup(r){const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<div class="popup"><b>'+esc(r.call_sign)+'</b><br>'+esc(r.name)+'<br>'+esc(r.street)+'<br>'+esc([r.city,r.state,r.zip].filter(Boolean).join(', '))+'<br>'+esc(r.county)+' County<br><a target="_blank" rel="noopener" href="https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey='+encodeURIComponent(r.usid)+'">FCC license record</a></div>'}
-function render(){const q=norm(document.getElementById('q').value),co=document.getElementById('county').value,ci=document.getElementById('city').value;cluster.clearLayers();let shown=0;
-records.forEach(r=>{if(co&&r.county!==co)return;if(ci&&r.city!==ci)return;const hay=norm([r.call_sign,r.name,r.street,r.city,r.zip,r.county].join(' '));if(q&&!hay.includes(q))return;if(!Number.isFinite(+r.lat)||!Number.isFinite(+r.lon))return;const m=L.marker([+r.lat,+r.lon]).bindPopup(popup(r));cluster.addLayer(m);shown++});
-document.getElementById('stats').textContent=shown.toLocaleString()+' mapped licensees shown · '+records.length.toLocaleString()+' active Indiana GMRS records in data';}
+let filteredRecords=[];
+function render(){const q=norm(document.getElementById('q').value),co=document.getElementById('county').value,ci=document.getElementById('city').value;cluster.clearLayers();let shown=0;filteredRecords=[];
+records.forEach(r=>{if(co&&r.county!==co)return;if(ci&&r.city!==ci)return;const hay=norm([r.call_sign,r.name,r.street,r.city,r.zip,r.county].join(' '));if(q&&!hay.includes(q))return;filteredRecords.push(r);if(!Number.isFinite(+r.lat)||!Number.isFinite(+r.lon))return;const m=L.marker([+r.lat,+r.lon]).bindPopup(popup(r));cluster.addLayer(m);shown++});
+document.getElementById('stats').textContent=shown.toLocaleString()+' mapped licensees shown · '+filteredRecords.length.toLocaleString()+' matching records · '+records.length.toLocaleString()+' active Indiana GMRS records in data';
+const escHtml=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tbody=document.getElementById('searchResultRows');const count=document.getElementById('resultCount');const download=document.getElementById('downloadSearchResults');
+if(tbody){count.textContent=filteredRecords.length.toLocaleString()+' matching license records';download.disabled=!filteredRecords.length;tbody.innerHTML=filteredRecords.length?filteredRecords.map(r=>'<tr><td><b>'+escHtml(r.call_sign)+'</b></td><td>'+escHtml(r.name)+'</td><td>'+escHtml(r.city)+'</td><td>'+escHtml(r.county)+'</td><td>'+escHtml(r.zip)+'</td><td><a target="_blank" rel="noopener" href="https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey='+encodeURIComponent(r.usid||'')+'">FCC record</a></td></tr>').join(''):'<tr><td colspan="6">No matching records.</td></tr>';}
+}
 fetch('data/indiana_gmrs.json').then(r=>{if(!r.ok)throw Error('Data file not published yet');return r.json()}).then(data=>{records=data.records||[];window.records=records;const counties=[...new Set(records.map(r=>r.county).filter(Boolean))].sort(),cities=[...new Set(records.map(r=>r.city).filter(Boolean))].sort();for(const [id,items] of [['county',counties],['city',cities]]){const el=document.getElementById(id);items.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}render();if(records.length){const pts=records.filter(r=>Number.isFinite(+r.lat)&&Number.isFinite(+r.lon)).map(r=>[+r.lat,+r.lon]);if(pts.length)map.fitBounds(pts,{padding:[20,20],maxZoom:10})}}).catch(e=>{document.getElementById('stats').textContent='The map is ready, but the first FCC data build has not completed yet.';console.error(e)});
 ['q','county','city'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',render));
+document.getElementById('downloadSearchResults').addEventListener('click',()=>{if(!filteredRecords.length)return;const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Call Sign','Licensee Name','City','County','ZIP','FCC License Key'],...filteredRecords.map(r=>[r.call_sign,r.name,r.city,r.county,r.zip,r.usid])];const csv=rows.map(row=>row.map(cell).join(',')).join('\\r\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='indiana-gmrs-search-results.csv';a.click();URL.revokeObjectURL(url)});
+
 </script><script>
 (function(){
  const $=id=>document.getElementById(id);
