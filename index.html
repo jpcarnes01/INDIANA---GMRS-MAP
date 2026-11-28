@@ -8,6 +8,143 @@
 *{box-sizing:border-box}body{margin:0;font:15px system-ui,Arial;color:#172033;background:#f4f6fa}header{padding:14px 18px;background:#172b4d;color:white}h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#dbe5f4;font-size:13px}.toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;padding:12px;background:white;box-shadow:0 1px 5px #0002}.toolbar input,.toolbar select{width:100%;padding:10px;border:1px solid #cbd3df;border-radius:7px;font-size:14px}.stats{padding:8px 14px;font-size:13px;color:#42516a}#map{height:67vh;min-height:420px;background:#dbe4eb}.note{padding:12px 16px;font-size:12px;color:#526078;background:#fff;line-height:1.5}.popup b{font-size:15px}.popup{line-height:1.5;min-width:190px}a{color:#145bb8}@media(max-width:600px){#map{height:65vh;min-height:390px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input:first-child{grid-column:1/-1}}
 </style></head><body>
 <header><h1>Indiana GMRS License Map</h1><p>Search FCC GMRS license records across all 92 Indiana counties.</p></header>
+
+<style>
+.net-nav{display:flex;gap:8px;padding:10px 14px;background:#e8edf5;flex-wrap:wrap}
+.net-nav button,.net-btn{border:0;border-radius:7px;padding:10px 14px;background:#1d4f91;color:#fff;font-weight:600;cursor:pointer}
+.net-nav button.active{background:#172b4d}.net-panel{display:none;padding:16px;max-width:1100px;margin:auto}
+.net-panel.active{display:block}.net-card{background:#fff;border:1px solid #d7deea;border-radius:10px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0001}
+.net-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.net-field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px;color:#34435a}
+.net-field input,.net-field textarea{width:100%;padding:10px;border:1px solid #cbd3df;border-radius:7px;font:inherit}
+.net-field textarea{min-height:75px;resize:vertical}.net-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.net-btn.secondary{background:#64748b}.net-btn.danger{background:#a83232}.net-muted{font-size:12px;color:#64748b;line-height:1.5}
+.net-table{width:100%;border-collapse:collapse;margin-top:10px}.net-table th,.net-table td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}
+.net-table-wrap{overflow-x:auto}.net-announcement{padding:8px 10px;background:#f2f6fc;border-radius:7px;margin:7px 0;display:flex;justify-content:space-between;gap:10px}
+.net-status{font-size:13px;margin-top:8px;color:#22543d}.net-status.error{color:#a83232}
+@media(max-width:600px){.net-table{min-width:650px}}
+@media print{body.print-net>*:not(#netPrint){display:none!important}#netPrint{display:block!important}}
+#netPrint{display:none}
+</style>
+<div class="net-nav">
+ <button id="showMap" class="active" type="button">Indiana GMRS Map</button>
+ <button id="showNet" type="button">Net Control Logger</button>
+</div>
+<section id="mapSection">
+</section>
+<section id="netSection" class="net-panel">
+ <h2>GMRS Net Control Check-In Logger</h2>
+ <p class="net-muted">Create a net, look up stations from the Indiana GMRS FCC data currently loaded on this map, and record check-ins in the order received. A station is added only when you press “Log Check-In.”</p>
+ <div class="net-card">
+  <h3>Net Details</h3>
+  <div class="net-grid">
+   <div class="net-field"><label for="netTitle">Repeater Name / Net Title</label><input id="netTitle" placeholder="e.g. Muncie Area Repeater"></div>
+   <div class="net-field"><label for="netFrequency">Frequency</label><input id="netFrequency" placeholder="e.g. 462.650 MHz"></div>
+   <div class="net-field"><label for="netTone">PL Tone</label><input id="netTone" placeholder="e.g. 141.3 Hz"></div>
+   <div class="net-field"><label for="netDate">Net Date</label><input id="netDate" type="date"></div>
+   <div class="net-field"><label for="netTime">Net Start Time</label><input id="netTime" type="time"></div>
+   <div class="net-field"><label for="netControllerCall">Net Control Call Sign</label><input id="netControllerCall" placeholder="Your call sign"></div>
+   <div class="net-field"><label for="netControllerName">Net Control Name</label><input id="netControllerName" placeholder="Your name"></div>
+  </div>
+  <div class="net-actions"><button class="net-btn" id="startNet" type="button">Start Net</button><span id="netState" class="net-status">No active net.</span></div>
+ </div>
+ <div class="net-card">
+  <h3>Station Check-In</h3>
+  <div class="net-grid">
+   <div class="net-field"><label for="checkCall">GMRS Call Sign</label><input id="checkCall" placeholder="e.g. WRXX123"></div>
+   <div class="net-field"><label for="checkName">Licensee Name</label><input id="checkName" placeholder="Filled from FCC data when found"></div>
+   <div class="net-field"><label for="checkCity">City</label><input id="checkCity" placeholder="Filled from FCC data when found"></div>
+   <div class="net-field"><label for="checkCounty">County</label><input id="checkCounty" placeholder="Filled from FCC data when found"></div>
+  </div>
+  <div class="net-actions"><button class="net-btn secondary" id="lookupCall" type="button">Look Up FCC Record</button><button class="net-btn" id="logCheck" type="button" disabled>Log Check-In</button></div>
+  <div id="lookupStatus" class="net-muted" aria-live="polite">FCC lookup uses the Indiana GMRS data file loaded by the map. If a call sign is not in that file, you can enter the details manually.</div>
+ </div>
+ <div class="net-card">
+  <h3>Check-In Roster <span id="checkCount">(0)</span></h3>
+  <div class="net-table-wrap"><table class="net-table"><thead><tr><th>#</th><th>Time</th><th>Call Sign</th><th>Name</th><th>City</th><th>County</th><th>Actions</th></tr></thead><tbody id="checkRows"><tr><td colspan="7">No check-ins yet.</td></tr></tbody></table></div>
+ </div>
+ <div class="net-card">
+  <h3>Net Announcements</h3>
+  <div class="net-field"><label for="announcementText">Announcement</label><textarea id="announcementText" placeholder="Type an announcement to share during the net..."></textarea></div>
+  <div class="net-actions"><button class="net-btn" id="addAnnouncement" type="button">Add Announcement</button></div>
+  <div id="announcementList"></div>
+ </div>
+ <div class="net-card">
+  <h3>Finish and Save Net</h3>
+  <p class="net-muted">Finish the net to create a report. Download a CSV spreadsheet or use your browser’s Print dialog and choose “Save as PDF.”</p>
+  <div class="net-actions"><button class="net-btn" id="finishNet" type="button" disabled>Finish Net &amp; Create Report</button><button class="net-btn secondary" id="downloadCsv" type="button" disabled>Download CSV</button><button class="net-btn secondary" id="printNet" type="button" disabled>Print / Save PDF</button></div>
+  <h3>Saved Nets on This Device</h3>
+  <div id="savedNets" class="net-muted">No saved nets on this device.</div>
+ </div>
+</section>
+<div id="netPrint"></div>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const mapSection=$('mapSection'), netSection=$('netSection');
+ // Move the existing map controls, map, stats and source note into the map tab.
+ const header=document.querySelector('header');
+ const toolbar=document.querySelector('.toolbar'), stats=document.querySelector('.stats'), map=document.getElementById('map'), note=document.querySelector('.note');
+ [toolbar,stats,map,note].forEach(el=>{if(el)mapSection.appendChild(el)});
+ $('showMap').onclick=()=>{netSection.classList.remove('active');$('showNet').classList.remove('active');$('showMap').classList.add('active')};
+ $('showNet').onclick=()=>{netSection.classList.add('active');$('showMap').classList.remove('active');$('showNet').classList.add('active')};
+ let active=null, foundRecord=null, finishedReport=null;
+ const storageKey='indianaGmrsPrivateNetLogsV1';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const localTime=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+ const saved=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||'[]')}catch{return []}};
+ const persist=items=>localStorage.setItem(storageKey,JSON.stringify(items));
+ function status(msg,error=false){$('netState').textContent=msg;$('netState').className='net-status'+(error?' error':'')}
+ function activeButtons(on){$('logCheck').disabled=!on;$('finishNet').disabled=!on;$('startNet').disabled=on}
+ function renderRoster(){
+  $('checkCount').textContent='('+((active&&active.checkins.length)||0)+')';
+  const rows=active?.checkins||[];
+  $('checkRows').innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1) +'</td><td>'+esc(r.time)+'</td><td><b>'+esc(r.call)+'</b></td><td>'+esc(r.name)+'</td><td>'+esc(r.city)+'</td><td>'+esc(r.county)+'</td><td><button class="net-btn secondary" data-edit="'+i+'">Edit</button> <button class="net-btn danger" data-remove="'+i+'">Remove</button></td></tr>').join(''):'<tr><td colspan="7">No check-ins yet.</td></tr>';
+  $('checkRows').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{const i=+b.dataset.remove;if(confirm('Remove '+rows[i].call+' from this net?')){rows.splice(i,1);renderRoster()}});
+  $('checkRows').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.edit,r=rows[i];const call=prompt('Call sign',r.call);if(call===null)return;const name=prompt('Name',r.name);if(name===null)return;const city=prompt('City',r.city);if(city===null)return;const county=prompt('County',r.county);if(county===null)return;Object.assign(r,{call:call.trim().toUpperCase(),name:name.trim(),city:city.trim(),county:county.trim()});renderRoster()});
+ }
+ function renderAnnouncements(){const list=active?.announcements||[];$('announcementList').innerHTML=list.map((a,i)=>'<div class="net-announcement"><span>'+esc(a)+'</span><button class="net-btn danger" data-annremove="'+i+'">Delete</button></div>').join('')||'<p class="net-muted">No announcements added.</p>';$('announcementList').querySelectorAll('[data-annremove]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.annremove,1);renderAnnouncements()})}
+ function lookup(call){const records=window.records||[];return records.find(r=>(r.call_sign||'').toUpperCase()===call.toUpperCase())}
+ $('lookupCall').onclick=()=>{
+  const call=$('checkCall').value.trim().toUpperCase();if(!call){$('lookupStatus').textContent='Enter a call sign first.';return}
+  const r=lookup(call);foundRecord=r||null;
+  if(r){$('checkName').value=r.name||'';$('checkCity').value=r.city||'';$('checkCounty').value=r.county||'';$('lookupStatus').textContent='FCC record found. Verify the details, then log the check-in.'}
+  else {$('lookupStatus').textContent='No matching call sign in the currently loaded Indiana data. Enter the station details manually.'}
+  $('logCheck').disabled=!active;
+ };
+ $('checkCall').addEventListener('input',()=>{foundRecord=null;$('logCheck').disabled=!active});
+ $('logCheck').onclick=()=>{
+  if(!active)return;const call=$('checkCall').value.trim().toUpperCase();if(!call){$('lookupStatus').textContent='Enter a call sign.';return}
+  if(active.checkins.some(r=>r.call===call)){$('lookupStatus').textContent='That call sign is already checked in. Edit the existing entry if needed.';return}
+  active.checkins.push({call,name:$('checkName').value.trim(),city:$('checkCity').value.trim(),county:$('checkCounty').value.trim(),time:localTime()});
+  ['checkCall','checkName','checkCity','checkCounty'].forEach(id=>$(id).value='');foundRecord=null;$('lookupStatus').textContent='Check-in added in sequence.';renderRoster();
+ };
+ $('startNet').onclick=()=>{
+  const title=$('netTitle').value.trim(),controller=$('netControllerCall').value.trim().toUpperCase();
+  if(!title||!controller){status('Enter a repeater/net title and net control call sign to start.',true);return}
+  if(active)return;
+  active={title,frequency:$('netFrequency').value.trim(),tone:$('netTone').value.trim(),date:$('netDate').value,time:$('netTime').value,controller,name:$('netControllerName').value.trim(),checkins:[],announcements:[],startedAt:new Date().toISOString()};
+  activeButtons(true);status('Active net: '+title+' · Controller '+controller);renderRoster();renderAnnouncements();
+ };
+ $('addAnnouncement').onclick=()=>{if(!active){status('Start a net before adding announcements.',true);return}const a=$('announcementText').value.trim();if(!a)return;active.announcements.push(a);$('announcementText').value='';renderAnnouncements()};
+ function reportHtml(net){return '<h1>'+esc(net.title)+'</h1><p><b>Frequency:</b> '+esc(net.frequency||'—')+' &nbsp; <b>PL Tone:</b> '+esc(net.tone||'—')+'</p><p><b>Date:</b> '+esc(net.date||'—')+' &nbsp; <b>Start:</b> '+esc(net.time||'—')+'</p><p><b>Net Control:</b> '+esc(net.controller)+' '+esc(net.name)+'</p><h2>Check-ins ('+net.checkins.length+')</h2><table class="net-table"><thead><tr><th>#</th><th>Time</th><th>Call Sign</th><th>Name</th><th>City</th><th>County</th></tr></thead><tbody>'+net.checkins.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.time)+'</td><td>'+esc(r.call)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.city)+'</td><td>'+esc(r.county)+'</td></tr>').join('')+'</tbody></table><h2>Announcements</h2><ol>'+net.announcements.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol>'}
+ $('finishNet').onclick=()=>{
+  if(!active)return;if(!confirm('Finish this net and save it in this browser?'))return;
+  active.finishedAt=new Date().toISOString();const all=saved();all.unshift(active);persist(all);finishedReport=active;active=null;activeButtons(false);status('Net finished and saved on this device.');$('downloadCsv').disabled=false;$('printNet').disabled=false;renderRoster();renderSaved();
+ };
+ function renderSaved(){const all=saved();$('savedNets').innerHTML=all.length?all.map((n,i)=>'<div class="net-announcement"><span><b>'+esc(n.title)+'</b> · '+esc(n.date)+' · '+n.checkins.length+' check-ins</span><button class="net-btn secondary" data-report="'+i+'">View / Export</button></div>').join(''):'No saved nets on this device.';$('savedNets').querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{finishedReport=all[+b.dataset.report];$('downloadCsv').disabled=false;$('printNet').disabled=false;$('netPrint').innerHTML=reportHtml(finishedReport);$('netPrint').style.display='block';$('netPrint').style.display='none';status('Selected saved net: '+finishedReport.title)})}
+ function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+ $('downloadCsv').onclick=()=>{if(!finishedReport)return;const n=finishedReport,lines=[['Repeater / Net Title',n.title],['Frequency',n.frequency],['PL Tone',n.tone],['Date',n.date],['Start Time',n.time],['Net Control Call Sign',n.controller],['Net Control Name',n.name],[],['Check-in #','Time','Call Sign','Name','City','County'],...n.checkins.map((r,i)=>[i+1,r.time,r.call,r.name,r.city,r.county]),[],['Announcements'],...n.announcements.map(a=>[a])];const csv=lines.map(row=>row.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(n.title||'gmrs-net').replace(/[^a-z0-9_-]+/gi,'_')+'_'+(n.date||'net')+'.csv';a.click();URL.revokeObjectURL(url)};
+ $('printNet').onclick=()=>{if(!finishedReport)return;$('netPrint').innerHTML=reportHtml(finishedReport);document.body.classList.add('print-net');window.print();document.body.classList.remove('print-net')};
+ renderSaved();$('netDate').value=new Date().toISOString().slice(0,10);
+ // Expose the loaded map data for the FCC call-sign lookup without altering map behavior.
+ const originalFetch=window.fetch;
+
+ // The map script's records variable is lexical; mirror the dataset through its fetch response.
+ const origFetch=window.fetch.bind(window);
+ window.fetch=function(...args){return origFetch(...args).then(async response=>{if(String(args[0]).includes('indiana_gmrs.json')){const clone=response.clone();clone.json().then(data=>{window.records=data.records||[]})}return response})};
+})();
+</script>
 <div class="toolbar">
 <input id="q" placeholder="Search callsign, name, city, ZIP, county…" aria-label="Search">
 <select id="county"><option value="">All counties</option></select>
