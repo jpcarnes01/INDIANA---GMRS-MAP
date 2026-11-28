@@ -121,7 +121,8 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  // Move the existing map controls, map, stats and source note into the map tab.
  const header=document.querySelector('header');
  const toolbar=document.querySelector('.toolbar'), stats=document.querySelector('.stats'), map=document.getElementById('map'), note=document.querySelector('.note');
- [toolbar,stats,map,note].forEach(el=>{if(el)mapSection.appendChild(el)});
+ const searchResults=document.getElementById('searchResults');
+ [toolbar,stats,map,searchResults,note].forEach(el=>{if(el)mapSection.appendChild(el)});
  $('showMap').onclick=()=>{netSection.classList.remove('active');$('showNet').classList.remove('active');$('showMap').classList.add('active')};
  $('showNet').onclick=()=>{netSection.classList.add('active');$('showMap').classList.remove('active');$('showNet').classList.add('active')};
  let active=null, foundRecord=null, finishedReport=null;
