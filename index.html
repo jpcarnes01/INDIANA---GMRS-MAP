@@ -26,14 +26,17 @@
 @media print{body.print-net>*:not(#netPrint){display:none!important}#netPrint{display:block!important}}
 #netPrint{display:none}
 </style>
-<div class="net-nav">
- <button id="showMap" class="active" type="button">Indiana GMRS Map</button>
- <button id="showNet" type="button">Net Control Logger</button>
+<div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button></div><section id="mapSection">
+<div class="toolbar">
+<input id="q" placeholder="Search callsign, name, city, ZIP, county…" aria-label="Search">
+<select id="county"><option value="">All counties</option></select>
+<select id="city"><option value="">All cities</option></select>
+<select id="tiles"><option value="street">Street map</option><option value="topo">Topographic</option><option value="sat">Satellite</option></select>
 </div>
-<section id="mapSection">
+<div class="stats" id="stats">Loading the latest FCC license data…</div><div id="map"></div>
+<div class="note">Source: FCC Universal Licensing System (GMRS). Addresses shown are FCC licensee mailing addresses, not verified radio or transmitter locations. Exact street-address geocoding may be unavailable for PO boxes or incomplete addresses. Public FCC records can contain personal mailing information. Map tiles © their respective providers.</div>
 </section>
-<section id="netSection" class="net-panel">
- <h2>GMRS Net Control Check-In Logger</h2>
+<section id="netSection" class="net-panel"><h2>GMRS Net Control Check-In Logger</h2>
  <p class="net-muted">Create a net, look up stations from the Indiana GMRS FCC data currently loaded on this map, and record check-ins in the order received. A station is added only when you press “Log Check-In.”</p>
  <div class="net-card">
   <h3>Net Details</h3>
@@ -78,7 +81,25 @@
  </div>
 </section>
 <div id="netPrint"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
+const map=L.map('map').setView([39.9,-86.2],7);
+const layers={
+ street:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}),
+ topo:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
+ sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'})
+};layers.street.addTo(map);
+document.getElementById('tiles').addEventListener('change',e=>{Object.values(layers).forEach(l=>map.removeLayer(l));layers[e.target.value].addTo(map)});
+const cluster=L.markerClusterGroup({chunkedLoading:true});map.addLayer(cluster);
+let records=[];window.records=records;
+const norm=s=>(s||'').toString().toLowerCase().trim();
+function popup(r){const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<div class="popup"><b>'+esc(r.call_sign)+'</b><br>'+esc(r.name)+'<br>'+esc(r.street)+'<br>'+esc([r.city,r.state,r.zip].filter(Boolean).join(', '))+'<br>'+esc(r.county)+' County<br><a target="_blank" rel="noopener" href="https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey='+encodeURIComponent(r.usid)+'">FCC license record</a></div>'}
+function render(){const q=norm(document.getElementById('q').value),co=document.getElementById('county').value,ci=document.getElementById('city').value;cluster.clearLayers();let shown=0;
+records.forEach(r=>{if(co&&r.county!==co)return;if(ci&&r.city!==ci)return;const hay=norm([r.call_sign,r.name,r.street,r.city,r.zip,r.county].join(' '));if(q&&!hay.includes(q))return;if(!Number.isFinite(+r.lat)||!Number.isFinite(+r.lon))return;const m=L.marker([+r.lat,+r.lon]).bindPopup(popup(r));cluster.addLayer(m);shown++});
+document.getElementById('stats').textContent=shown.toLocaleString()+' mapped licensees shown · '+records.length.toLocaleString()+' active Indiana GMRS records in data';}
+fetch('data/indiana_gmrs.json').then(r=>{if(!r.ok)throw Error('Data file not published yet');return r.json()}).then(data=>{records=data.records||[];window.records=records;const counties=[...new Set(records.map(r=>r.county).filter(Boolean))].sort(),cities=[...new Set(records.map(r=>r.city).filter(Boolean))].sort();for(const [id,items] of [['county',counties],['city',cities]]){const el=document.getElementById(id);items.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}render();if(records.length){const pts=records.filter(r=>Number.isFinite(+r.lat)&&Number.isFinite(+r.lon)).map(r=>[+r.lat,+r.lon]);if(pts.length)map.fitBounds(pts,{padding:[20,20],maxZoom:10})}}).catch(e=>{document.getElementById('stats').textContent='The map is ready, but the first FCC data build has not completed yet.';console.error(e)});
+['q','county','city'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',render));
+</script><script>
 (function(){
  const $=id=>document.getElementById(id);
  const mapSection=$('mapSection'), netSection=$('netSection');
@@ -138,37 +159,8 @@
  $('printNet').onclick=()=>{if(!finishedReport)return;$('netPrint').innerHTML=reportHtml(finishedReport);document.body.classList.add('print-net');window.print();document.body.classList.remove('print-net')};
  renderSaved();$('netDate').value=new Date().toISOString().slice(0,10);
  // Expose the loaded map data for the FCC call-sign lookup without altering map behavior.
- const originalFetch=window.fetch;
 
  // The map script's records variable is lexical; mirror the dataset through its fetch response.
- const origFetch=window.fetch.bind(window);
- window.fetch=function(...args){return origFetch(...args).then(async response=>{if(String(args[0]).includes('indiana_gmrs.json')){const clone=response.clone();clone.json().then(data=>{window.records=data.records||[]})}return response})};
 })();
 </script>
-<div class="toolbar">
-<input id="q" placeholder="Search callsign, name, city, ZIP, county…" aria-label="Search">
-<select id="county"><option value="">All counties</option></select>
-<select id="city"><option value="">All cities</option></select>
-<select id="tiles"><option value="street">Street map</option><option value="topo">Topographic</option><option value="sat">Satellite</option></select>
-</div>
-<div class="stats" id="stats">Loading the latest FCC license data…</div><div id="map"></div>
-<div class="note">Source: FCC Universal Licensing System (GMRS). Addresses shown are FCC licensee mailing addresses, not verified radio or transmitter locations. Exact street-address geocoding may be unavailable for PO boxes or incomplete addresses. Public FCC records can contain personal mailing information. Map tiles © their respective providers.</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-<script>
-const map=L.map('map').setView([39.9,-86.2],7);
-const layers={
- street:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}),
- topo:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}),
- sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'})
-};layers.street.addTo(map);
-document.getElementById('tiles').addEventListener('change',e=>{Object.values(layers).forEach(l=>map.removeLayer(l));layers[e.target.value].addTo(map)});
-const cluster=L.markerClusterGroup({chunkedLoading:true});map.addLayer(cluster);
-let records=[];
-const norm=s=>(s||'').toString().toLowerCase().trim();
-function popup(r){const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<div class="popup"><b>'+esc(r.call_sign)+'</b><br>'+esc(r.name)+'<br>'+esc(r.street)+'<br>'+esc([r.city,r.state,r.zip].filter(Boolean).join(', '))+'<br>'+esc(r.county)+' County<br><a target="_blank" rel="noopener" href="https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey='+encodeURIComponent(r.usid)+'">FCC license record</a></div>'}
-function render(){const q=norm(document.getElementById('q').value),co=document.getElementById('county').value,ci=document.getElementById('city').value;cluster.clearLayers();let shown=0;
-records.forEach(r=>{if(co&&r.county!==co)return;if(ci&&r.city!==ci)return;const hay=norm([r.call_sign,r.name,r.street,r.city,r.zip,r.county].join(' '));if(q&&!hay.includes(q))return;if(!Number.isFinite(+r.lat)||!Number.isFinite(+r.lon))return;const m=L.marker([+r.lat,+r.lon]).bindPopup(popup(r));cluster.addLayer(m);shown++});
-document.getElementById('stats').textContent=shown.toLocaleString()+' mapped licensees shown · '+records.length.toLocaleString()+' active Indiana GMRS records in data';}
-fetch('data/indiana_gmrs.json').then(r=>{if(!r.ok)throw Error('Data file not published yet');return r.json()}).then(data=>{records=data.records||[];const counties=[...new Set(records.map(r=>r.county).filter(Boolean))].sort(),cities=[...new Set(records.map(r=>r.city).filter(Boolean))].sort();for(const [id,items] of [['county',counties],['city',cities]]){const el=document.getElementById(id);items.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}render();if(records.length){const pts=records.filter(r=>Number.isFinite(+r.lat)&&Number.isFinite(+r.lon)).map(r=>[+r.lat,+r.lon]);if(pts.length)map.fitBounds(pts,{padding:[20,20],maxZoom:10})}}).catch(e=>{document.getElementById('stats').textContent='The map is ready, but the first FCC data build has not completed yet.';console.error(e)});
-['q','county','city'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',render));
-</script></body></html>
+</body></html>
