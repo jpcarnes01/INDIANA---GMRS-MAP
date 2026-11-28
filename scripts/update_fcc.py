@@ -80,7 +80,7 @@ def main():
         value = {"lat": None, "lon": None, "county": ""}
         try:
             res = session.get(
-                "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress",
+                "https://geocoding.geo.census.gov/geocoder/geographies/onelineaddress",
                 params={"address": address, "benchmark": "Public_AR_Current",
                         "vintage": "Current_Current", "format": "json",
                         "layers": "Counties"},
