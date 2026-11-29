@@ -42,7 +42,44 @@ a{color:var(--green-dark)}
 @media(max-width:600px){.brand-banner{min-height:170px;padding:23px 14px}.brand-logo{width:min(100%,460px);max-height:none}.net-nav button{flex:1}.net-panel{padding:16px 10px 30px}}
  .net-nav button{background:var(--green);border:1px solid var(--green)}.net-nav button.active{background:#151a17;border-color:#151a17}
 </style>
-<style>/* Weekly calendar: seven day columns in one horizontal row */#weeklyScheduleGrid.schedule-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-flow:row;align-items:stretch;gap:9px;width:100%;overflow-x:auto;padding:10px 0}#weeklyScheduleGrid>.schedule-day{min-width:0;background:#f6faf6;border:1px solid var(--line);border-radius:9px;padding:10px;min-height:130px}#weeklyScheduleGrid .schedule-day h4{margin:0 0 9px;color:var(--green-dark)}#weeklyScheduleGrid .schedule-item{background:#fff;border:1px solid #dce8de;border-left:3px solid var(--green);border-radius:7px;padding:8px;margin:7px 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}#weeklyScheduleGrid .schedule-item b{font-size:13px}@media(max-width:760px){#weeklyScheduleGrid.schedule-grid{grid-template-columns:repeat(7,minmax(155px,1fr))!important;}}</style>\n</head><body>
+<style id="weekly-calendar-horizontal">
+/* Keep all seven weekdays on one horizontal line. Narrow screens can scroll sideways. */
+#weeklyScheduleGrid.schedule-grid{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ align-items:stretch;
+ gap:9px;
+ width:100%;
+ overflow-x:auto!important;
+ overflow-y:hidden;
+ padding:10px 0 14px;
+}
+#weeklyScheduleGrid>.schedule-day{
+ flex:1 0 0;
+ min-width:0;
+ background:#f6faf6;
+ border:1px solid var(--line);
+ border-radius:9px;
+ padding:10px;
+ min-height:130px;
+}
+#weeklyScheduleGrid .schedule-day h4{margin:0 0 9px;color:var(--green-dark)}
+#weeklyScheduleGrid .schedule-item{
+ background:#fff;
+ border:1px solid #dce8de;
+ border-left:3px solid var(--green);
+ border-radius:7px;
+ padding:8px;
+ margin:7px 0;
+ font-size:12px;
+ line-height:1.45;
+ overflow-wrap:anywhere;
+}
+#weeklyScheduleGrid .schedule-item b{font-size:13px}
+@media(max-width:900px){
+ #weeklyScheduleGrid>.schedule-day{flex:0 0 155px;min-width:155px}
+}
+</style>\n</head><body>
 <header class="brand-banner">
  <img class="brand-logo" src="assets/ingmrsmap-logo.png" alt="INgmrsMAP — Indiana GMRS Community Map">
 </header>
