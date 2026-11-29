@@ -1,0 +1,111 @@
+name: Submit or Update a Repeater
+description: Send an Indiana GMRS repeater listing or correction for review.
+title: "[Repeater submission] "
+body:
+  - type: dropdown
+    id: request_type
+    attributes:
+      label: Submission type
+      options:
+        - Add a new repeater
+        - Correct an existing repeater
+    validations:
+      required: true
+  - type: input
+    id: repeater_name
+    attributes:
+      label: Repeater name
+      placeholder: Repeater name
+    validations:
+      required: true
+  - type: input
+    id: callsign
+    attributes:
+      label: Repeater call sign
+      placeholder: Optional
+    validations:
+      required: false
+  - type: input
+    id: frequency
+    attributes:
+      label: Frequency (MHz)
+      placeholder: "Example: 462.650"
+    validations:
+      required: true
+  - type: dropdown
+    id: tone_type
+    attributes:
+      label: Tone system
+      options:
+        - CTCSS
+        - DCS
+        - DPL
+        - No tone
+        - Other
+        - Unknown
+    validations:
+      required: true
+  - type: input
+    id: tx_tone
+    attributes:
+      label: Transmit tone (Tone Out)
+      placeholder: "Example: 141.3 Hz or D023N"
+    validations:
+      required: false
+  - type: input
+    id: rx_tone
+    attributes:
+      label: Receive tone (Tone In)
+      placeholder: "Example: 141.3 Hz or D023N"
+    validations:
+      required: false
+  - type: input
+    id: city
+    attributes:
+      label: City
+    validations:
+      required: true
+  - type: input
+    id: county
+    attributes:
+      label: Indiana county
+    validations:
+      required: true
+  - type: input
+    id: zip
+    attributes:
+      label: ZIP code
+    validations:
+      required: false
+  - type: dropdown
+    id: access_type
+    attributes:
+      label: Access type
+      options:
+        - Open system
+        - Members only (free)
+        - Members only (paid)
+        - Permission required
+        - Other / unknown
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: Source or verification link
+      description: Link to a public page or documentation supporting these details, if available.
+    validations:
+      required: false
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional notes
+      description: Include corrections, coverage notes, or other useful details.
+    validations:
+      required: false
+  - type: input
+    id: submitter_call
+    attributes:
+      label: Your GMRS call sign (optional)
+    validations:
+      required: false
