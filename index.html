@@ -142,7 +142,7 @@ a{color:var(--green-dark)}
  <div class="net-card">
   <div class="net-grid">
    <div class="net-field"><label for="repeaterSearch">Search directory</label><input id="repeaterSearch" placeholder="Name, frequency, county, city, ZIP..."></div>
-   <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="name">Repeater</option><option value="frequency">Frequency</option><option value="toneType">Tone Type</option><option value="txTone">Transmit Tone</option><option value="rxTone">Receive Tone</option><option value="city">City</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="sourceUrl">Source</option></select></div>
+   <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="name">Repeater</option><option value="frequency">Frequency</option><option value="toneType">Tone Type</option><option value="txTone">Transmit Tone</option><option value="rxTone">Receive Tone</option><option value="city">City</option><option value="county">County</option><option value="zip">ZIP Code</option></select></div>
    <div class="net-field"><label for="repeaterDirection">Order</label><select id="repeaterDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
   </div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="net-btn" id="addRepeaterBtn" type="button">＋ Add a Repeater</button><button class="net-btn secondary" id="editRepeaterBtn" type="button">Suggest an Edit</button></div>
@@ -165,7 +165,7 @@ a{color:var(--green-dark)}
    <div class="net-actions"><button class="net-btn" id="submitRepeater" type="button">Send for Review</button><button class="net-btn secondary" id="cancelRepeater" type="button">Cancel</button><span id="repeaterFormStatus" class="net-status" aria-live="polite"></span></div>
   </div>
   <p id="repeaterStatus" class="net-muted" aria-live="polite">Loading repeater directory…</p>
-  <div class="net-table-wrap"><table class="net-table"><thead><tr><th><button type="button" class="repeater-sort-header" data-sort="name">Repeater</button></th><th><button type="button" class="repeater-sort-header" data-sort="frequency">Frequency</button></th><th><button type="button" class="repeater-sort-header" data-sort="toneType">Tone Type</button></th><th><button type="button" class="repeater-sort-header" data-sort="txTone">Transmit Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="rxTone">Receive Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="city">City</button></th><th><button type="button" class="repeater-sort-header" data-sort="county">County</button></th><th><button type="button" class="repeater-sort-header" data-sort="zip">ZIP</button></th><th><button type="button" class="repeater-sort-header" data-sort="sourceUrl">Source</button></th></tr></thead><tbody id="repeaterRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
+  <div class="net-table-wrap"><table class="net-table"><thead><tr><th><button type="button" class="repeater-sort-header" data-sort="name">Repeater</button></th><th><button type="button" class="repeater-sort-header" data-sort="frequency">Frequency</button></th><th><button type="button" class="repeater-sort-header" data-sort="toneType">Tone Type</button></th><th><button type="button" class="repeater-sort-header" data-sort="txTone">Transmit Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="rxTone">Receive Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="city">City</button></th><th><button type="button" class="repeater-sort-header" data-sort="county">County</button></th><th><button type="button" class="repeater-sort-header" data-sort="zip">ZIP</button></th></tr></thead><tbody id="repeaterRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
   <div class="net-actions" style="margin-top:14px"><button class="net-btn secondary" id="downloadRepeaterCsv" type="button">Download Repeater CSV</button></div>
   <p class="net-muted">New repeater listings and corrections are reviewed before publication. Please provide accurate, verifiable information.</p>
  </div>
@@ -293,20 +293,20 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
 
  let active=null, foundRecord=null, finishedReport=null;
  let repeaterData=[], repeaterLoaded=false;
- const repeaterSortLabels={name:"Repeater",frequency:"Frequency",toneType:"Tone Type",txTone:"Transmit Tone",rxTone:"Receive Tone",city:"City",county:"County",zip:"ZIP",sourceUrl:"Source"};
+ const repeaterSortLabels={name:"Repeater",frequency:"Frequency",toneType:"Tone Type",txTone:"Transmit Tone",rxTone:"Receive Tone",city:"City",county:"County",zip:"ZIP"};
  function renderRepeaters(){
   const q=($('repeaterSearch').value||'').trim().toLowerCase(),key=$('repeaterSort').value,dir=$('repeaterDirection').value;
   const rows=repeaterData.filter(r=>Object.values(r).join(' ').toLowerCase().includes(q));
   rows.sort((a,b)=>{let x=key==='name'?(a.name||a.callsign||''):key==='sourceUrl'?(a.sourceUrl||a.source||''):(a[key]??''),y=key==='name'?(b.name||b.callsign||''):key==='sourceUrl'?(b.sourceUrl||b.source||''):(b[key]??'');if(key==='frequency'){x=parseFloat(x)||0;y=parseFloat(y)||0;return (x-y)*(dir==='asc'?1:-1)}return String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'})*(dir==='asc'?1:-1)});
   document.querySelectorAll('.repeater-sort-header').forEach(btn=>{const active=btn.dataset.sort===key;btn.setAttribute('aria-sort',active?(dir==='asc'?'ascending':'descending'):'none');btn.textContent=(repeaterSortLabels[btn.dataset.sort]||btn.textContent)+(active?(dir==='asc'?' ▲':' ▼'):'')});
-  $('repeaterRows').innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.name||r.callsign||'—')+'</b></td><td>'+esc(r.frequency||'—')+'</td><td>'+esc(r.toneType||'—')+'</td><td>'+esc(r.txTone||'—')+'</td><td>'+esc(r.rxTone||'—')+'</td><td>'+esc(r.city||'—')+'</td><td>'+esc(r.county||'—')+'</td><td>'+esc(r.zip||'—')+'</td><td>'+(r.sourceUrl?'<a href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">View</a>':esc(r.source||'—'))+'</td></tr>').join(''):'<tr><td colspan="9">'+(repeaterData.length?'No matching repeaters.':'No repeater records are loaded yet. An authorized source feed must be configured first.')+'</td></tr>';
+  $('repeaterRows').innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.name||r.callsign||'—')+'</b></td><td>'+esc(r.frequency||'—')+'</td><td>'+esc(r.toneType||'—')+'</td><td>'+esc(r.txTone||'—')+'</td><td>'+esc(r.rxTone||'—')+'</td><td>'+esc(r.city||'—')+'</td><td>'+esc(r.county||'—')+'</td><td>'+esc(r.zip||'—')+'</td></tr>').join(''):'<tr><td colspan="9">'+(repeaterData.length?'No matching repeaters.':'No repeater records are loaded yet. An authorized source feed must be configured first.')+'</td></tr>';
   $('repeaterStatus').textContent=rows.length+' repeater listing(s)'+(repeaterData.length?' · Updated '+(window.repeaterUpdated||'date not provided'):' · Awaiting authorized data feed');
  }
  $('downloadRepeaterCsv').addEventListener('click',()=>{
   if(!repeaterData.length){$('repeaterStatus').textContent='No repeater records are available to download.';return}
   const headers=['Repeater','Frequency','Tone Type','Transmit Tone','Receive Tone','City','County','ZIP','Access Type','Source'];
   const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const lines=[headers,...repeaterData.map(r=>[r.name||r.callsign,r.frequency,r.toneType,r.txTone,r.rxTone,r.city,r.county,r.zip,r.access_type,r.sourceUrl||r.source])];
+  const lines=[headers,...repeaterData.map(r=>[r.name||r.callsign,r.frequency,r.toneType,r.txTone,r.rxTone,r.city,r.county,r.zip,r.access_type])];
   const csv='\\uFEFF'+lines.map(row=>row.map(cell).join(',')).join('\\r\\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='indiana-gmrs-repeaters.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
