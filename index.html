@@ -301,7 +301,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  }
  async function loadRepeaterDirectory(){
   if(repeaterLoaded)return;repeaterLoaded=true;
-  try{const res=await fetch('data/indiana_repeaters.json');if(!res.ok)throw Error('Directory data unavailable');const data=await res.json();repeaterData=Array.isArray(data.repeaters)?data.repeaters:[];window.repeaterUpdated=data.updated||'date not provided';renderRepeaters()}
+  try{const res=await fetch('data/indiana_repeaters.json?v=20261128-county-zip',{cache:'no-store'});if(!res.ok)throw Error('Directory data unavailable');const data=await res.json();repeaterData=Array.isArray(data.repeaters)?data.repeaters:[];window.repeaterUpdated=data.updated||'date not provided';renderRepeaters()}
   catch(e){$('repeaterStatus').textContent='Could not load repeater data. The directory structure is ready; configure an approved source feed to populate it.';$('repeaterRows').innerHTML='<tr><td colspan="9">No directory data available.</td></tr>'}
  }
  let repeaterAction='add';
