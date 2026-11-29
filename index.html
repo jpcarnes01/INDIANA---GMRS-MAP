@@ -145,9 +145,28 @@ a{color:var(--green-dark)}
    <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="frequency">Frequency</option><option value="county">County</option><option value="city">City</option><option value="zip">ZIP Code</option></select></div>
    <div class="net-field"><label for="repeaterDirection">Order</label><select id="repeaterDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
   </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="net-btn" id="addRepeaterBtn" type="button">＋ Add a Repeater</button><button class="net-btn secondary" id="editRepeaterBtn" type="button">Suggest an Edit</button></div>
+  <div id="repeaterFormWrap" class="net-card" hidden>
+   <h3 id="repeaterFormTitle">Submit a Repeater</h3>
+   <p class="net-muted">Submissions and suggested corrections are reviewed by an administrator before appearing in the public directory.</p>
+   <div class="net-grid">
+    <div class="net-field" id="repeaterTargetWrap" hidden><label for="repeaterTarget">Repeater to correct</label><select id="repeaterTarget"></select></div>
+    <div class="net-field"><label for="repName">Repeater name</label><input id="repName" maxlength="120" required></div>
+    <div class="net-field"><label for="repFrequency">Frequency</label><input id="repFrequency" maxlength="30" placeholder="462.650 MHz" required></div>
+    <div class="net-field"><label for="repAccess">Access type</label><select id="repAccess"><option>Open System</option><option>Permission Required</option><option>Members Only (Free)</option><option>Members Only (Paid)</option><option>Unknown</option></select></div>
+    <div class="net-field"><label for="repToneIn">Tone In / Receive</label><input id="repToneIn" maxlength="30" placeholder="141.3 Hz, 023 DPL, No Tone"></div>
+    <div class="net-field"><label for="repToneOut">Tone Out / Transmit</label><input id="repToneOut" maxlength="30"></div>
+    <div class="net-field"><label for="repCity">City</label><input id="repCity" maxlength="80" required></div>
+    <div class="net-field"><label for="repCounty">County</label><input id="repCounty" maxlength="80"></div>
+    <div class="net-field"><label for="repZip">ZIP Code</label><input id="repZip" maxlength="10" inputmode="numeric"></div>
+    <div class="net-field"><label for="repCallsign">Your GMRS call sign (optional)</label><input id="repCallsign" maxlength="20"></div>
+    <div class="net-field"><label for="repSource">Source / verification link (optional)</label><input id="repSource" type="url" maxlength="300" placeholder="https://"></div>
+   </div>
+   <div class="net-actions"><button class="net-btn" id="submitRepeater" type="button">Send for Review</button><button class="net-btn secondary" id="cancelRepeater" type="button">Cancel</button><span id="repeaterFormStatus" class="net-status" aria-live="polite"></span></div>
+  </div>
   <p id="repeaterStatus" class="net-muted" aria-live="polite">Loading repeater directory…</p>
   <div class="net-table-wrap"><table class="net-table"><thead><tr><th>Repeater</th><th>Frequency</th><th>Tone Type</th><th>Transmit Tone</th><th>Receive Tone</th><th>City</th><th>County</th><th>ZIP</th><th>Source</th></tr></thead><tbody id="repeaterRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
-  <p class="net-muted">Only administrator-approved listings are published here. New submissions and corrections are reviewed before they are added. Data source links are shown when available.</p>
+  <p class="net-muted">New repeater listings and corrections are reviewed before publication. Please provide accurate, verifiable information.</p>
   <p><a href="https://www.repeaterbook.com/gmrs/Display_SS.php?state_id=18" target="_blank" rel="noopener">View Indiana GMRS listings at RepeaterBook</a></p>
  </div>
 </section>
@@ -286,6 +305,41 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   try{const res=await fetch('data/indiana_repeaters.json');if(!res.ok)throw Error('Directory data unavailable');const data=await res.json();repeaterData=Array.isArray(data.repeaters)?data.repeaters:[];window.repeaterUpdated=data.updated||'date not provided';renderRepeaters()}
   catch(e){$('repeaterStatus').textContent='Could not load repeater data. The directory structure is ready; configure an approved source feed to populate it.';$('repeaterRows').innerHTML='<tr><td colspan="9">No directory data available.</td></tr>'}
  }
+ let repeaterAction='add';
+ function openRepeaterForm(action){
+  repeaterAction=action;$('repeaterFormWrap').hidden=false;
+  $('repeaterTargetWrap').hidden=action!=='edit';
+  $('repeaterFormTitle').textContent=action==='edit'?'Suggest a Repeater Edit':'Submit a New Repeater';
+  $('repeaterTarget').innerHTML=repeaterData.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+' — '+esc(r.city)+' ('+esc(r.frequency)+')</option>').join('');
+  ['repName','repFrequency','repCity','repCounty','repZip','repToneIn','repToneOut','repCallsign','repSource'].forEach(id=>$(id).value='');
+  $('repAccess').value='Open System';$('repeaterFormStatus').textContent='';
+  if(action==='edit'&&repeaterData.length)fillRepeaterEdit();
+ }
+ function fillRepeaterEdit(){
+  const r=repeaterData[Number($('repeaterTarget').value)]||{};
+  $('repName').value=r.name||'';$('repFrequency').value=r.frequency||'';
+  $('repCity').value=r.city||'';$('repCounty').value=r.county||'';$('repZip').value=r.zip||'';
+  $('repToneIn').value=r.tone_in||r.rxTone||'';$('repToneOut').value=r.tone_out||r.txTone||'';
+  $('repAccess').value=r.access_type||'Unknown';$('repSource').value=r.source_url||r.sourceUrl||'';
+ }
+ $('addRepeaterBtn').onclick=()=>openRepeaterForm('add');
+ $('editRepeaterBtn').onclick=()=>{if(!repeaterData.length){$('repeaterStatus').textContent='No repeater listings are available to edit yet.';return}openRepeaterForm('edit')};
+ $('repeaterTarget').onchange=fillRepeaterEdit;
+ $('cancelRepeater').onclick=()=>{$('repeaterFormWrap').hidden=true};
+ $('submitRepeater').onclick=async()=>{
+  const name=$('repName').value.trim(),frequency=$('repFrequency').value.trim(),city=$('repCity').value.trim();
+  if(!name||!frequency||!city){$('repeaterFormStatus').textContent='Please enter a repeater name, frequency, and city.';return}
+  const client=initScheduleClient();
+  if(!client){$('repeaterFormStatus').textContent='Submission service is not configured.';return}
+  const target=repeaterAction==='edit'?repeaterData[Number($('repeaterTarget').value)]:null;
+  const payload={name,frequency,city,state:'IN',county:$('repCounty').value.trim(),zip:$('repZip').value.trim(),access_type:$('repAccess').value,tone_in:$('repToneIn').value.trim(),tone_out:$('repToneOut').value.trim(),submitter_callsign:$('repCallsign').value.trim(),source_url:$('repSource').value.trim()};
+  $('submitRepeater').disabled=true;$('repeaterFormStatus').textContent='Sending…';
+  const {error}=await client.from('repeater_submissions').insert({submission_type:repeaterAction,target_name:target?.name||null,payload,status:'pending'});
+  $('submitRepeater').disabled=false;
+  if(error){$('repeaterFormStatus').textContent='Could not submit: '+error.message;return}
+  $('repeaterFormStatus').textContent='Thanks! Your submission is pending administrator review.';
+  $('repeaterFormWrap').hidden=true;
+ };
  ['repeaterSearch','repeaterSort','repeaterDirection'].forEach(id=>$(id).addEventListener(id==='repeaterSearch'?'input':'change',renderRepeaters));
  const storageKey='indianaGmrsPrivateNetLogsV1';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
