@@ -424,7 +424,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
     '<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+
     '<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+
     (r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+
-    (pendingEdits.has(String(r.id))?'<br><b class="net-status">Edit needs verification</b>':'')+'</div></div>'
+    (pendingEdits.has(String(r.id))?'<br><b style="color:#9a6700;background:#fff4d6;padding:2px 5px;border-radius:4px">Edit Needs Verification</b>':'')+'</div></div>'
    ).join('');
    const pendingAdds=pending.filter(x=>x.submission_type==='add'&&Number(x.payload?.day_of_week)===i).map(x=>{
     const p=x.payload||{};
