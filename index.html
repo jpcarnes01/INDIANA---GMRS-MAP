@@ -76,7 +76,7 @@ a{color:var(--green-dark)}
 @media print{body.print-net>*:not(#netPrint){display:none!important}#netPrint{display:block!important}}
 #netPrint{display:none}
 </style>
-<div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button></div><section id="mapSection">
+<div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button><button id="showRepeaters" type="button">Indiana Repeater Directory</button></div><section id="mapSection">
 <div class="toolbar">
  <div class="search-row">
   <select id="searchBy" aria-label="Search criteria"><option value="">Select search criteria…</option><option value="call_sign">Call Sign</option><option value="name">Licensee Name</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="city">City</option></select>
@@ -141,6 +141,21 @@ a{color:var(--green-dark)}
   <div id="savedNets" class="net-muted">No saved nets on this device.</div>
  </div>
 </section>
+<section id="repeaterSection" class="net-panel">
+ <h2>Indiana GMRS Repeater Directory</h2>
+ <p class="net-muted">Browse Indiana repeater listings. Sort by output frequency, county, city, or ZIP code. Tone type and transmit/receive tones are shown separately when the source provides them.</p>
+ <div class="net-card">
+  <div class="net-grid">
+   <div class="net-field"><label for="repeaterSearch">Search directory</label><input id="repeaterSearch" placeholder="Name, frequency, county, city, ZIP..."></div>
+   <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="frequency">Frequency</option><option value="county">County</option><option value="city">City</option><option value="zip">ZIP Code</option></select></div>
+   <div class="net-field"><label for="repeaterDirection">Order</label><select id="repeaterDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
+  </div>
+  <p id="repeaterStatus" class="net-muted" aria-live="polite">Loading repeater directory…</p>
+  <div class="net-table-wrap"><table class="net-table"><thead><tr><th>Repeater</th><th>Frequency</th><th>Tone Type</th><th>Transmit Tone</th><th>Receive Tone</th><th>City</th><th>County</th><th>ZIP</th><th>Source</th></tr></thead><tbody id="repeaterRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
+  <p class="net-muted">Directory data will populate after an authorized data feed is configured. Data courtesy and source links will be shown with each listing.</p>
+  <p><a href="https://www.repeaterbook.com/gmrs/Display_SS.php?state_id=18" target="_blank" rel="noopener">View Indiana GMRS listings at RepeaterBook</a></p>
+ </div>
+</section>
 <div id="netPrint"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
@@ -176,15 +191,30 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
 </script><script>
 (function(){
  const $=id=>document.getElementById(id);
- const mapSection=$('mapSection'), netSection=$('netSection');
+ const mapSection=$('mapSection'), netSection=$('netSection'), repeaterSection=$('repeaterSection');
  // Move the existing map controls, map, stats and source note into the map tab.
  const header=document.querySelector('header');
  const toolbar=document.querySelector('.toolbar'), stats=document.querySelector('.stats'), map=document.getElementById('map'), note=document.querySelector('.note');
  const searchResults=document.getElementById('searchResults');
  [toolbar,stats,map,searchResults,note].forEach(el=>{if(el)mapSection.appendChild(el)});
- $('showMap').onclick=()=>{mapSection.classList.remove('hidden');netSection.classList.remove('active');$('showNet').classList.remove('active');$('showMap').classList.add('active');setTimeout(()=>map.invalidateSize(),50)};
- $('showNet').onclick=()=>{mapSection.classList.add('hidden');netSection.classList.add('active');$('showMap').classList.remove('active');$('showNet').classList.add('active')};
+ $('showMap').onclick=()=>{mapSection.classList.remove('hidden');netSection.classList.remove('active');repeaterSection.classList.remove('active');$('showNet').classList.remove('active');$('showRepeaters').classList.remove('active');$('showMap').classList.add('active');setTimeout(()=>map.invalidateSize(),50)};
+ $('showNet').onclick=()=>{mapSection.classList.add('hidden');netSection.classList.add('active');repeaterSection.classList.remove('active');$('showMap').classList.remove('active');$('showRepeaters').classList.remove('active');$('showNet').classList.add('active')};
+ $('showRepeaters').onclick=()=>{mapSection.classList.add('hidden');netSection.classList.remove('active');repeaterSection.classList.add('active');$('showMap').classList.remove('active');$('showNet').classList.remove('active');$('showRepeaters').classList.add('active');loadRepeaterDirectory()};
  let active=null, foundRecord=null, finishedReport=null;
+ let repeaterData=[], repeaterLoaded=false;
+ function renderRepeaters(){
+  const q=($('repeaterSearch').value||'').trim().toLowerCase(),key=$('repeaterSort').value,dir=$('repeaterDirection').value;
+  const rows=repeaterData.filter(r=>Object.values(r).join(' ').toLowerCase().includes(q));
+  rows.sort((a,b)=>{let x=a[key]??'',y=b[key]??'';if(key==='frequency'){x=parseFloat(x)||0;y=parseFloat(y)||0;return (x-y)*(dir==='asc'?1:-1)}return String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'})*(dir==='asc'?1:-1)});
+  $('repeaterRows').innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.name||r.callsign||'—')+'</b></td><td>'+esc(r.frequency||'—')+'</td><td>'+esc(r.toneType||'—')+'</td><td>'+esc(r.txTone||'—')+'</td><td>'+esc(r.rxTone||'—')+'</td><td>'+esc(r.city||'—')+'</td><td>'+esc(r.county||'—')+'</td><td>'+esc(r.zip||'—')+'</td><td>'+(r.sourceUrl?'<a href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">View</a>':esc(r.source||'—'))+'</td></tr>').join(''):'<tr><td colspan="9">'+(repeaterData.length?'No matching repeaters.':'No repeater records are loaded yet. An authorized source feed must be configured first.')+'</td></tr>';
+  $('repeaterStatus').textContent=rows.length+' repeater listing(s)'+(repeaterData.length?' · Updated '+(window.repeaterUpdated||'date not provided'):' · Awaiting authorized data feed');
+ }
+ async function loadRepeaterDirectory(){
+  if(repeaterLoaded)return;repeaterLoaded=true;
+  try{const res=await fetch('data/indiana_repeaters.json');if(!res.ok)throw Error('Directory data unavailable');const data=await res.json();repeaterData=Array.isArray(data.repeaters)?data.repeaters:[];window.repeaterUpdated=data.updated||'date not provided';renderRepeaters()}
+  catch(e){$('repeaterStatus').textContent='Could not load repeater data. The directory structure is ready; configure an approved source feed to populate it.';$('repeaterRows').innerHTML='<tr><td colspan="9">No directory data available.</td></tr>'}
+ }
+ ['repeaterSearch','repeaterSort','repeaterDirection'].forEach(id=>$(id).addEventListener(id==='repeaterSearch'?'input':'change',renderRepeaters));
  const storageKey='indianaGmrsPrivateNetLogsV1';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const localTime=()=>new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
