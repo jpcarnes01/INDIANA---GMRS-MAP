@@ -14,7 +14,7 @@ request = urllib.request.Request(feed_url, headers={"User-Agent": "INgmrsMAP-dir
 with urllib.request.urlopen(request, timeout=45) as response:
     payload = json.load(response)
 
-items = payload.get("repeaters", payload if isinstance(payload, list) else None)
+items = payload if isinstance(payload, list) else payload.get("repeaters") if isinstance(payload, dict) else None
 if not isinstance(items, list):
     raise SystemExit("Feed must be a JSON array or an object containing a 'repeaters' array.")
 
