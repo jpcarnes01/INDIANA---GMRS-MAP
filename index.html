@@ -82,6 +82,13 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 
 
 
+<style id="weekly-calendar-toolbar-style">
+#weeklyCalendarToolbar{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;width:100%!important;box-sizing:border-box!important;margin:0 0 14px!important;padding:0 0 10px!important;border-bottom:1px solid #dce8de!important}
+#weeklyCalendarToolbar h3{margin:0!important;line-height:1.3!important}
+#weeklyCalendarToolbar #refreshSchedules{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;margin:0!important;background:#1d4f91!important;color:#fff!important;border:1px solid #1d4f91!important;box-shadow:none!important}
+#weeklyCalendarToolbar #refreshSchedules:hover{background:#173f75!important;border-color:#173f75!important}
+@media(max-width:420px){#weeklyCalendarToolbar{gap:8px!important;margin-bottom:12px!important}#weeklyCalendarToolbar #refreshSchedules{padding:7px 10px!important;font-size:12px!important}}
+</style>
 <style id="weekly-calendar-layout">
 /* One true seven-column weekly calendar: Sunday through Saturday, including on phones. */
 #scheduleSection.net-panel{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;margin:0!important}
@@ -283,7 +290,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
   </div>
  </div>
  <div class="net-card">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Weekly Calendar</h3><button class="net-btn secondary" id="refreshSchedules" type="button">Refresh Calendar</button></div>
+  <div id="weeklyCalendarToolbar"><h3>Weekly Calendar</h3><button class="net-btn" id="refreshSchedules" type="button">Refresh Calendar</button></div>
   <div id="weeklyScheduleGrid" class="schedule-grid"><p class="net-muted">The calendar will load after the database is connected.</p></div>
  </div>
  <div id="weeklyNetAdminPanel" class="net-card" hidden>
