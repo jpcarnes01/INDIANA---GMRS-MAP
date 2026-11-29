@@ -47,7 +47,7 @@ a{color:var(--green-dark)}
 @media(max-width:600px){.brand-banner{min-height:170px;padding:23px 14px}.brand-mark{width:58px;height:58px}.brand-copy p{font-size:13px}.brand-tagline{font-size:10px;letter-spacing:.05em}.net-nav button{flex:1}.net-panel{padding:16px 10px 30px}}
  .net-nav button{background:var(--green);border:1px solid var(--green)}.net-nav button.active{background:#151a17;border-color:#151a17}
 </style>
-</head><body>
+<style>.schedule-grid{display:grid;grid-template-columns:repeat(7,minmax(145px,1fr));gap:9px;overflow-x:auto;padding:10px 0}.schedule-day{background:#f6faf6;border:1px solid var(--line);border-radius:9px;padding:10px;min-height:130px}.schedule-day h4{margin:0 0 9px;color:var(--green-dark)}.schedule-item{background:#fff;border:1px solid #dce8de;border-left:3px solid var(--green);border-radius:7px;padding:8px;margin:7px 0;font-size:12px;line-height:1.45}.schedule-item b{font-size:13px}@media(max-width:760px){.schedule-grid{grid-template-columns:repeat(7,minmax(155px,1fr))}}</style>\n</head><body>
 <header class="brand-banner">
  <div class="brand-mark" aria-hidden="true">
   <svg viewBox="0 0 64 64" role="img" xmlns="http://www.w3.org/2000/svg">
@@ -77,7 +77,7 @@ a{color:var(--green-dark)}
 @media print{body.print-net>*:not(#netPrint){display:none!important}#netPrint{display:block!important}}
 #netPrint{display:none}
 </style>
-<div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button><button id="showRepeaters" type="button">Indiana Repeater Directory</button></div><section id="mapSection">
+<div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button><button id="showRepeaters" type="button">Indiana Repeater Directory</button><button id="showSchedules" type="button">Net Schedules</button></div><section id="mapSection">
 <div class="toolbar">
  <div class="search-row">
   <select id="searchBy" aria-label="Search criteria"><option value="">Select search criteria…</option><option value="call_sign">Call Sign</option><option value="name">Licensee Name</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="city">City</option></select>
@@ -163,8 +163,32 @@ a{color:var(--green-dark)}
   <p><a href="https://www.repeaterbook.com/gmrs/Display_SS.php?state_id=18" target="_blank" rel="noopener">View Indiana GMRS listings at RepeaterBook</a></p>
  </div>
 </section>
+
+<section id="scheduleSection" class="net-panel">
+ <h2>Indiana GMRS Net Schedules</h2>
+ <p class="net-muted">Browse recurring weekly nets Sunday through Saturday. Anyone can add a schedule; listings publish immediately and are not pre-approved. Please submit accurate information.</p>
+ <div class="net-card">
+  <h3>Add a Weekly Net</h3>
+  <div class="net-grid">
+   <div class="net-field"><label for="schedName">Net name</label><input id="schedName" maxlength="100" placeholder="e.g. Central Indiana GMRS Net" required></div>
+   <div class="net-field"><label for="schedDay">Day of week</label><select id="schedDay"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
+   <div class="net-field"><label for="schedTime">Start time (your local time)</label><input id="schedTime" type="time" required></div>
+   <div class="net-field"><label for="schedFrequency">Frequency (MHz)</label><input id="schedFrequency" maxlength="30" placeholder="462.650" required></div>
+   <div class="net-field"><label for="schedLocation">Location / repeater</label><input id="schedLocation" maxlength="120" placeholder="City, county, or repeater name" required></div>
+   <div class="net-field"><label for="schedToneType">Tone type</label><select id="schedToneType"><option>CTCSS</option><option>DCS</option><option>DPL</option><option>Other</option><option>No tone</option><option>Unknown</option></select></div>
+   <div class="net-field"><label for="schedTone">PL tone / code</label><input id="schedTone" maxlength="30" placeholder="e.g. 141.3 Hz or D023N"></div>
+   <div class="net-field"><label for="schedContact">Organizer call sign (optional)</label><input id="schedContact" maxlength="30" placeholder="GMRS call sign"></div>
+  </div>
+  <div class="net-actions"><button class="net-btn" id="publishSchedule" type="button">Publish Weekly Net</button><span id="scheduleStatus" class="net-status" aria-live="polite">Connect the shared calendar database to publish schedules.</span></div>
+  <p class="net-muted">Schedules are public and appear immediately after submission. Do not enter private information.</p>
+ </div>
+ <div class="net-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Weekly Calendar</h3><button class="net-btn secondary" id="refreshSchedules" type="button">Refresh Calendar</button></div>
+  <div id="weeklyScheduleGrid" class="schedule-grid"><p class="net-muted">The calendar will load after the database is connected.</p></div>
+ </div>
+</section>
 <div id="netPrint"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const map=L.map('map').setView([39.9,-86.2],7);
 const layers={
@@ -207,6 +231,44 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  $('showMap').onclick=()=>{mapSection.classList.remove('hidden');netSection.classList.remove('active');repeaterSection.classList.remove('active');$('showNet').classList.remove('active');$('showRepeaters').classList.remove('active');$('showMap').classList.add('active');setTimeout(()=>map.invalidateSize(),50)};
  $('showNet').onclick=()=>{mapSection.classList.add('hidden');netSection.classList.add('active');repeaterSection.classList.remove('active');$('showMap').classList.remove('active');$('showRepeaters').classList.remove('active');$('showNet').classList.add('active')};
  $('showRepeaters').onclick=()=>{mapSection.classList.add('hidden');netSection.classList.remove('active');repeaterSection.classList.add('active');$('showMap').classList.remove('active');$('showNet').classList.remove('active');$('showRepeaters').classList.add('active');loadRepeaterDirectory()};
+ const scheduleSection=$('scheduleSection');
+ function showSchedules(){mapSection.classList.add('hidden');netSection.classList.remove('active');repeaterSection.classList.remove('active');scheduleSection.classList.add('active');['showMap','showNet','showRepeaters','showSchedules'].forEach(id=>$(id).classList.toggle('active',id==='showSchedules'));loadSchedules()}
+ $('showSchedules').onclick=showSchedules;
+ const SUPABASE_URL='PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
+ const SUPABASE_ANON_KEY='PASTE_YOUR_SUPABASE_ANON_KEY_HERE';
+ let scheduleClient=null;
+ function scheduleStatus(msg,error=false){$('scheduleStatus').textContent=msg;$('scheduleStatus').className='net-status'+(error?' error':'')}
+ function initScheduleClient(){
+  if(!window.supabase||SUPABASE_URL.startsWith('PASTE_')||SUPABASE_ANON_KEY.startsWith('PASTE_'))return null;
+  if(!scheduleClient)scheduleClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  return scheduleClient;
+ }
+ const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ function drawSchedules(rows){
+  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.filter(r=>Number(r.day_of_week)===i).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(r=>'<div class="schedule-item"><b>'+esc(r.net_name)+'</b><br>'+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(r.frequency_mhz)+' MHz<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>'+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
+ }
+ async function loadSchedules(){
+  const client=initScheduleClient();
+  if(!client){$('weeklyScheduleGrid').innerHTML='<p class="net-muted">Calendar setup is not finished yet. Add the Supabase project URL and public anon key in index.html after creating the database.</p>';scheduleStatus('Waiting for Supabase project URL and anon key.');return}
+  scheduleStatus('Loading public weekly schedules…');
+  const {data,error}=await client.from('weekly_nets').select('*').order('day_of_week').order('start_time');
+  if(error){scheduleStatus('Could not load schedules: '+error.message,true);return}
+  drawSchedules(data||[]);scheduleStatus((data||[]).length+' weekly net(s) listed.');
+ }
+ $('refreshSchedules').onclick=loadSchedules;
+ $('publishSchedule').onclick=async()=>{
+  const client=initScheduleClient();if(!client){scheduleStatus('Database is not connected yet. Finish the Supabase setup first.',true);return}
+  const net_name=$('schedName').value.trim(),start_time=$('schedTime').value,frequency_mhz=$('schedFrequency').value.trim(),location=$('schedLocation').value.trim();
+  if(!net_name||!start_time||!frequency_mhz||!location){scheduleStatus('Please complete net name, day, time, frequency, and location.',true);return}
+  const row={net_name,day_of_week:Number($('schedDay').value),start_time,frequency_mhz,location,tone_type:$('schedToneType').value,tone_value:$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim()};
+  $('publishSchedule').disabled=true;scheduleStatus('Publishing weekly net…');
+  const {error}=await client.from('weekly_nets').insert(row);
+  $('publishSchedule').disabled=false;
+  if(error){scheduleStatus('Submission failed: '+error.message,true);return}
+  $('schedName').value='';$('schedTime').value='';$('schedFrequency').value='';$('schedLocation').value='';$('schedTone').value='';$('schedContact').value='';
+  scheduleStatus('Your weekly net is now published.');await loadSchedules();
+ };
+
  let active=null, foundRecord=null, finishedReport=null;
  let repeaterData=[], repeaterLoaded=false;
  function renderRepeaters(){
