@@ -514,9 +514,9 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  const ctx=canvas.getContext('2d');
  let w=0,h=0,raf=0,last=0;
  const waves=Array.from({length:7},(_,i)=>({
-  x:Math.random(),y:Math.random(),vx:(i%2?1:-1)*(0.10+Math.random()*0.12),
-  vy:(Math.random()>.5?1:-1)*(0.07+Math.random()*0.13),
-  size:17+Math.random()*15,turn:Math.random()*Math.PI*2,
+  x:Math.random(),y:Math.random(),vx:(i%2?1:-1)*(0.05+Math.random()*0.06),
+  vy:(Math.random()>.5?1:-1)*(0.035+Math.random()*0.065),
+  size:8.5+Math.random()*7.5,turn:Math.random()*Math.PI*2,
   color:i%3===0?'rgba(255,255,255,.72)':'rgba(77,220,125,.82)'
  }));
  function resize(){
@@ -534,11 +534,11 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
    if(p.y*h<pad||p.y*h>h-pad)p.vy*=-1;
    p.x=Math.max(pad/w,Math.min(1-pad/w,p.x));
    p.y=Math.max(pad/h,Math.min(1-pad/h,p.y));
-   p.turn+=dt*.22;
+   p.turn+=dt*.11;
    const x=p.x*w,y=p.y*h,s=p.size;
    ctx.save();ctx.translate(x,y);ctx.rotate(p.turn);ctx.strokeStyle=p.color;
-   ctx.fillStyle=p.color;ctx.lineWidth=2.2;ctx.lineCap='round';
-   ctx.beginPath();ctx.arc(0,0,3.2,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=p.color;ctx.lineWidth=1.1;ctx.lineCap='round';
+   ctx.beginPath();ctx.arc(0,0,1.6,0,Math.PI*2);ctx.fill();
    for(let n=1;n<=3;n++){
     const radius=s*n/2.5;
     ctx.beginPath();ctx.arc(0,0,radius,-.72,.72);ctx.stroke();
