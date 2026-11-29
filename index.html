@@ -261,14 +261,6 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  <h2>Indiana GMRS Net Schedules</h2>
  <p class="net-muted">Browse the weekly calendar Sunday through Saturday. Anyone can submit a new net or suggest an edit. All submissions remain marked “Needs Verification” until the site administrator approves them.</p>
  <div class="net-card">
-  <h3>Site administrator sign-in</h3>
-  <p class="net-muted">Administrator access is only needed to review and verify community submissions. Everyone else can submit nets and suggest edits without signing in.</p>
-  <div class="net-grid">
-   <div class="net-field"><label for="scheduleAuthEmail">Email address</label><input id="scheduleAuthEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-  </div>
-  <div class="net-actions"><button class="net-btn" id="scheduleSignIn" type="button">Email Me a Sign-In Link</button><button class="net-btn secondary" id="scheduleSignOut" type="button" hidden>Sign Out</button><span id="scheduleAuthStatus" class="net-status" aria-live="polite">Public submissions are open. Only the site administrator can verify them.</span></div>
- </div>
- <div class="net-card">
   <button class="net-btn" id="toggleScheduleForm" type="button" aria-expanded="false" aria-controls="scheduleFormWrap">＋ Add a Weekly Net</button>
   <div id="scheduleFormWrap" hidden style="margin-top:16px">
    <h3>Submit a Weekly Net</h3>
@@ -299,6 +291,14 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
   <div class="net-actions"><button class="net-btn secondary" id="refreshWeeklyNetReviews" type="button">Refresh Review Queue</button></div>
   <p id="weeklyNetReviewStatus" class="net-status" aria-live="polite"></p>
   <div id="weeklyNetReviewQueue"></div>
+ </div>
+ <div class="net-card">
+  <h3>Site Administrator Access</h3>
+  <p class="net-muted">For the site administrator only. Community members do not need an account or sign-in to submit a new net or suggest an edit.</p>
+  <div class="net-grid">
+   <div class="net-field"><label for="scheduleAuthEmail">Email address</label><input id="scheduleAuthEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+  </div>
+  <div class="net-actions"><button class="net-btn" id="scheduleSignIn" type="button">Email Me a Sign-In Link</button><button class="net-btn secondary" id="scheduleSignOut" type="button" hidden>Sign Out</button><span id="scheduleAuthStatus" class="net-status" aria-live="polite">Public submissions are open. Only the site administrator can verify them.</span></div>
  </div>
 </section>
 
