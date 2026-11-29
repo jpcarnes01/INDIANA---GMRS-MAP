@@ -386,7 +386,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(!client){$('scheduleAuthStatus').textContent='Calendar database is not configured.';return}
   if(!email){$('scheduleAuthStatus').textContent='Enter your email address first.';return}
   $('scheduleSignIn').disabled=true;$('scheduleAuthStatus').textContent='Sending your secure sign-in link…';
-  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href}});
+  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:'https://jpcarnes01.github.io/INDIANA---GMRS-MAP/'}});
   $('scheduleSignIn').disabled=false;
   $('scheduleAuthStatus').textContent=error?'Could not send sign-in link: '+error.message:'Check your email for the sign-in link. Open it on this device to sign in.';
  };
