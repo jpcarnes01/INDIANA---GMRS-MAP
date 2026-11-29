@@ -358,7 +358,31 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  }
  const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  function drawSchedules(rows){
-  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.filter(r=>Number(r.day_of_week)===i).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(r=>'<div class="schedule-item"><b>'+esc(r.net_name)+'</b><br>'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+'<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
+  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.map((r,index)=>({r,index})).filter(x=>Number(x.r.day_of_week)===i).sort((a,b)=>String(a.r.start_time).localeCompare(String(b.r.start_time))).map(({r,index})=>'<div class="schedule-item"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px"><b>'+esc(r.net_name)+'</b><button type="button" class="schedule-edit-btn" data-schedule-edit="'+index+'" title="Edit this weekly net" aria-label="Edit '+esc(r.net_name)+'" style="flex:0 0 auto;border:1px solid #cbd8ce;background:#fff;color:#176735;border-radius:6px;padding:3px 7px;cursor:pointer;font-size:14px;line-height:1.2">✏️</button></div>'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+'<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
+  $('weeklyScheduleGrid').querySelectorAll('[data-schedule-edit]').forEach(btn=>btn.onclick=()=>editWeeklyNet(rows[Number(btn.dataset.scheduleEdit)]));
+ }
+ async function editWeeklyNet(net){
+  if(!net||net.id===undefined||net.id===null){scheduleStatus('This calendar entry has no database ID, so it cannot be edited.',true);return}
+  const ask=(label,current)=>prompt(label,current==null?'':String(current));
+  const name=ask('Net name',net.net_name);if(name===null)return;
+  const type=ask('Net type (Repeater or Simplex)',net.net_type||'Repeater');if(type===null)return;
+  const day=ask('Day of week: 0 Sunday, 1 Monday, 2 Tuesday, 3 Wednesday, 4 Thursday, 5 Friday, 6 Saturday',net.day_of_week);if(day===null)return;
+  const time=ask('Start time (24-hour HH:MM)',String(net.start_time||'').slice(0,5));if(time===null)return;
+  const frequency=ask('Frequency',net.frequency_mhz);if(frequency===null)return;
+  const location=ask('Location / repeater',net.location);if(location===null)return;
+  const toneType=ask('Tone type',net.tone_type||'Unknown');if(toneType===null)return;
+  const tone=ask('PL tone / code',net.tone_value||'');if(tone===null)return;
+  const contact=ask('Organizer call sign',net.organizer_callsign||'');if(contact===null)return;
+  const dayNumber=Number(day),normalizedType=type.trim().toLowerCase();
+  if(!name.trim()||!location.trim()||!/^([01]?[0-9]|2[0-3]):[0-5][0-9]$/.test(time.trim())||!Number.isInteger(dayNumber)||dayNumber<0||dayNumber>6||!['repeater','simplex'].includes(normalizedType)){
+   scheduleStatus('Please enter a net name and location, a valid time, a day from 0–6, and a type of Repeater or Simplex.',true);return;
+  }
+  const client=initScheduleClient();if(!client){scheduleStatus('Database is not connected.',true);return}
+  const changes={net_name:name.trim(),net_type:normalizedType==='simplex'?'Simplex':'Repeater',day_of_week:dayNumber,start_time:time.trim(),frequency_mhz:frequency.trim(),location:location.trim(),tone_type:toneType.trim(),tone_value:tone.trim(),organizer_callsign:contact.trim()};
+  scheduleStatus('Saving calendar changes…');
+  const {error}=await client.from('Weekly_Nets').update(changes).eq('id',net.id);
+  if(error){scheduleStatus('Could not save changes: '+error.message,true);return}
+  scheduleStatus('Weekly net updated.');await loadSchedules();
  }
  async function loadSchedules(){
   const client=initScheduleClient();
