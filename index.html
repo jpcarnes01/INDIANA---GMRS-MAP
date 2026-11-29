@@ -203,6 +203,17 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 #weeklyScheduleGrid .schedule-day h4{font-size:clamp(7px,1.2vw,13px)!important;text-align:center!important;overflow-wrap:anywhere!important}
 @media(max-width:600px){#scheduleSection.net-panel{padding-left:3px!important;padding-right:3px!important}#scheduleSection>.net-card{padding-left:2px!important;padding-right:2px!important}#weeklyScheduleGrid .schedule-item{font-size:clamp(6px,1.7vw,9px)!important;padding:2px!important;overflow-wrap:anywhere!important}#weeklyScheduleGrid .schedule-item b{font-size:clamp(7px,1.8vw,10px)!important}}
 </style>
+
+<style id="weekly-calendar-flex-row">
+/* Use a non-wrapping flex row so all seven days stay side-by-side on narrow screens. */
+#scheduleSection{display:block!important;width:100%!important;max-width:none!important}
+#scheduleSection>.net-card:last-of-type{display:block!important;width:100%!important;max-width:none!important;min-width:0!important}
+#weeklyScheduleGrid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:stretch!important;gap:3px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important}
+#weeklyScheduleGrid>.schedule-day{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;padding:3px 2px!important;overflow-wrap:anywhere!important}
+#weeklyScheduleGrid>.schedule-day h4{font-size:clamp(6px,1.6vw,12px)!important;line-height:1.15!important;text-align:center!important;overflow-wrap:anywhere!important}
+#weeklyScheduleGrid .schedule-item{font-size:clamp(6px,1.3vw,11px)!important;line-height:1.2!important;padding:2px!important;margin:3px 0!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+#weeklyScheduleGrid .schedule-item b{font-size:clamp(6px,1.4vw,11px)!important;line-height:1.15!important;overflow-wrap:anywhere!important}
+</style>
 </head><body>
 <header class="brand-banner">
  <canvas id="radioWaveSaver" aria-hidden="true"></canvas>
