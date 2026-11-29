@@ -171,6 +171,7 @@ a{color:var(--green-dark)}
   <h3>Add a Weekly Net</h3>
   <div class="net-grid">
    <div class="net-field"><label for="schedName">Net name</label><input id="schedName" maxlength="100" placeholder="e.g. Central Indiana GMRS Net" required></div>
+   <div class="net-field"><label for="schedType">Net type</label><select id="schedType"><option value="Repeater">Repeater</option><option value="Simplex">Simplex</option></select></div>
    <div class="net-field"><label for="schedDay">Day of week</label><select id="schedDay"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
    <div class="net-field"><label for="schedTime">Start time (your local time)</label><input id="schedTime" type="time" required></div>
    <div class="net-field"><label for="schedFrequency">Frequency (MHz)</label><input id="schedFrequency" maxlength="30" placeholder="462.650" required></div>
@@ -245,7 +246,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  }
  const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  function drawSchedules(rows){
-  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.filter(r=>Number(r.day_of_week)===i).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(r=>'<div class="schedule-item"><b>'+esc(r.net_name)+'</b><br>'+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(r.frequency_mhz)+' MHz<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>'+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
+  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.filter(r=>Number(r.day_of_week)===i).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(r=>'<div class="schedule-item"><b>'+esc(r.net_name)+'</b><br>'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(r.frequency_mhz)+' MHz<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>'+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
  }
  async function loadSchedules(){
   const client=initScheduleClient();
@@ -260,7 +261,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   const client=initScheduleClient();if(!client){scheduleStatus('Database is not connected yet. Finish the Supabase setup first.',true);return}
   const net_name=$('schedName').value.trim(),start_time=$('schedTime').value,frequency_mhz=$('schedFrequency').value.trim(),location=$('schedLocation').value.trim();
   if(!net_name||!start_time||!frequency_mhz||!location){scheduleStatus('Please complete net name, day, time, frequency, and location.',true);return}
-  const row={net_name,day_of_week:Number($('schedDay').value),start_time,frequency_mhz,location,tone_type:$('schedToneType').value,tone_value:$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim()};
+  const row={net_name,net_type:$('schedType').value,day_of_week:Number($('schedDay').value),start_time,frequency_mhz,location,tone_type:$('schedToneType').value,tone_value:$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim()};
   $('publishSchedule').disabled=true;scheduleStatus('Publishing weekly net…');
   const {error}=await client.from('weekly_nets').insert(row);
   $('publishSchedule').disabled=false;
