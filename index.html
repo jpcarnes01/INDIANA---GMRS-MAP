@@ -42,47 +42,7 @@ a{color:var(--green-dark)}
 @media(max-width:600px){.brand-banner{min-height:170px;padding:23px 14px}.brand-logo{width:min(100%,345px);max-height:none}.net-nav button{flex:1}.net-panel{padding:16px 10px 30px}}
  .net-nav button{background:var(--green);border:1px solid var(--green)}.net-nav button.active{background:#151a17;border-color:#151a17}
 </style>
-<style id="weekly-calendar-horizontal">
-/* Use the full available calendar width; keep weekday columns readable on phones. */
-#weeklyScheduleGrid.schedule-grid{
- display:grid!important;
- grid-template-columns:repeat(7,minmax(0,1fr));
- align-items:stretch;
- gap:9px;
- width:100%!important;
- max-width:none!important;
- box-sizing:border-box;
- overflow:visible!important;
- padding:10px 0 14px;
-}
-#weeklyScheduleGrid>.schedule-day{
- width:auto!important;
- min-width:0!important;
- box-sizing:border-box;
- background:#f6faf6;
- border:1px solid var(--line);
- border-radius:9px;
- padding:10px;
- min-height:130px;
-}
-#weeklyScheduleGrid .schedule-day h4{margin:0 0 9px;color:var(--green-dark)}
-#weeklyScheduleGrid .schedule-item{
- background:#fff;
- border:1px solid #dce8de;
- border-left:3px solid var(--green);
- border-radius:7px;
- padding:8px;
- margin:7px 0;
- font-size:12px;
- line-height:1.45;
- overflow-wrap:anywhere;
- word-break:normal;
-}
-#weeklyScheduleGrid .schedule-item b{font-size:13px;overflow-wrap:anywhere}
-@media(max-width:900px){
- #weeklyScheduleGrid.schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-</style>
+
 
 <style id="medium-site-layout">
 /* Center the site in a medium-width layout instead of stretching across wide screens. */
@@ -117,102 +77,38 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 .brand-banner .brand-logo{position:relative;z-index:1;filter:drop-shadow(0 2px 8px #0009)}
 @media(prefers-reduced-motion:reduce){#radioWaveSaver{display:none}}
 </style>
-<style id="weekly-calendar-full-width">
-/* Full-width seven-day planner, matching the requested Sunday–Saturday layout. */
-#scheduleSection.net-panel{
- width:100%!important;
- max-width:none!important;
- box-sizing:border-box;
- margin:0!important;
-}
-#scheduleSection>.net-card{
- width:100%!important;
- max-width:none!important;
- box-sizing:border-box;
-}
-#weeklyScheduleGrid.schedule-grid{
- display:grid!important;
- grid-template-columns:repeat(7,minmax(0,1fr))!important;
- gap:clamp(3px,0.8vw,10px)!important;
- width:100%!important;
- max-width:none!important;
- box-sizing:border-box;
- overflow:visible!important;
-}
-#weeklyScheduleGrid>.schedule-day{
- display:block;
- width:auto!important;
- min-width:0!important;
- max-width:none!important;
- box-sizing:border-box;
- padding:clamp(4px,0.8vw,10px)!important;
- border:1px solid var(--line);
- border-radius:8px;
- background:#f6faf6;
-}
-#weeklyScheduleGrid .schedule-day h4{
- margin:0 0 8px;
- color:var(--green-dark);
- text-align:center;
- font-size:clamp(8px,1.15vw,15px);
- line-height:1.2;
- overflow-wrap:anywhere;
-}
-#weeklyScheduleGrid .schedule-item{
- box-sizing:border-box;
- min-width:0;
- padding:clamp(3px,0.65vw,8px)!important;
- margin:5px 0!important;
- border:1px solid #dce8de;
- border-left:3px solid var(--green);
- border-radius:6px;
- background:#fff;
- font-size:clamp(7px,0.95vw,12px)!important;
- line-height:1.3!important;
- overflow-wrap:anywhere;
- word-break:break-word;
-}
-#weeklyScheduleGrid .schedule-item b{
- display:block;
- font-size:clamp(8px,1.05vw,13px)!important;
- line-height:1.25;
- overflow-wrap:anywhere;
-}
+
+
+
+
+
+<style id="weekly-calendar-layout">
+/* One true seven-column weekly calendar: Sunday through Saturday, including on phones. */
+#scheduleSection.net-panel{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;margin:0!important}
+#scheduleSection>.net-card{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+#weeklyScheduleGrid.schedule-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-flow:row!important;align-items:stretch!important;gap:clamp(3px,.65vw,9px)!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important}
+#weeklyScheduleGrid>.schedule-day{display:block!important;min-width:0!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;padding:clamp(4px,.65vw,9px)!important;border:1px solid var(--line)!important;border-radius:8px!important;background:#f6faf6!important}
+#weeklyScheduleGrid .schedule-day h4{margin:0 0 8px!important;color:var(--green-dark)!important;text-align:center!important;font-size:clamp(8px,1.1vw,14px)!important;line-height:1.2!important;white-space:normal!important;overflow-wrap:normal!important}
+#weeklyScheduleGrid .schedule-day-items{min-width:0!important}
+#weeklyScheduleGrid .schedule-item{display:block!important;min-width:0!important;box-sizing:border-box!important;margin:5px 0!important;padding:clamp(4px,.55vw,8px)!important;border:1px solid #dce8de!important;border-left:3px solid var(--green)!important;border-radius:6px!important;background:#fff!important;font-size:clamp(7px,.9vw,12px)!important;line-height:1.3!important;overflow-wrap:anywhere!important;word-break:normal!important}
+#weeklyScheduleGrid .schedule-item-heading{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:3px!important;min-width:0!important}
+#weeklyScheduleGrid .schedule-item b{display:block!important;min-width:0!important;font-size:clamp(8px,1vw,13px)!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+#weeklyScheduleGrid .schedule-item-actions{display:inline-flex!important;flex:0 0 auto!important;gap:1px!important}
+#weeklyScheduleGrid .schedule-item-actions button{padding:2px 3px!important;font-size:10px!important;line-height:1!important}
+#weeklyScheduleGrid .schedule-item-details{margin-top:3px!important;overflow-wrap:anywhere!important}
+#weeklyScheduleGrid .schedule-empty{margin:3px 0!important;font-size:clamp(7px,.85vw,11px)!important;text-align:center!important}
 @media(max-width:600px){
- #scheduleSection.net-panel{padding:12px 5px 24px!important}
- #scheduleSection>.net-card{padding:8px 5px!important}
- #weeklyScheduleGrid.schedule-grid{gap:3px!important}
- #weeklyScheduleGrid>.schedule-day{padding:3px!important;border-radius:5px}
- #weeklyScheduleGrid .schedule-day h4{font-size:clamp(7px,2vw,10px);margin-bottom:5px}
- #weeklyScheduleGrid .schedule-item{
-  font-size:7px!important;
-  padding:3px!important;
-  margin:3px 0!important;
-  border-left-width:2px;
-  line-height:1.2!important;
- }
- #weeklyScheduleGrid .schedule-item b{font-size:8px!important}
+ #scheduleSection.net-panel{padding:12px 3px 24px!important}
+ #scheduleSection>.net-card{padding:8px 3px!important}
+ #weeklyScheduleGrid.schedule-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important}
+ #weeklyScheduleGrid>.schedule-day{padding:3px 2px!important;border-radius:5px!important}
+ #weeklyScheduleGrid .schedule-day h4{font-size:clamp(7px,1.9vw,10px)!important;margin-bottom:5px!important}
+ #weeklyScheduleGrid .schedule-item{margin:3px 0!important;padding:2px!important;border-left-width:2px!important;font-size:clamp(6px,1.55vw,8px)!important;line-height:1.2!important}
+ #weeklyScheduleGrid .schedule-item b{font-size:clamp(7px,1.7vw,9px)!important}
+ #weeklyScheduleGrid .schedule-item-heading{display:block!important}
+ #weeklyScheduleGrid .schedule-item-actions button{padding:1px 2px!important;font-size:8px!important}
+ #weeklyScheduleGrid .schedule-empty{font-size:6px!important}
 }
-</style>
-
-<style id="weekly-calendar-force-seven-columns">
-/* Final override: keep all seven weekdays in one horizontal row on every screen. */
-#scheduleSection,#scheduleSection>.net-card{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
-#weeklyScheduleGrid.schedule-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-flow:row!important;width:100%!important;max-width:none!important;min-width:0!important;gap:clamp(2px,.6vw,8px)!important;box-sizing:border-box!important}
-#weeklyScheduleGrid>.schedule-day{display:block!important;grid-column:auto!important;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;padding:clamp(2px,.55vw,8px)!important}
-#weeklyScheduleGrid .schedule-day h4{font-size:clamp(7px,1.2vw,13px)!important;text-align:center!important;overflow-wrap:anywhere!important}
-@media(max-width:600px){#scheduleSection.net-panel{padding-left:3px!important;padding-right:3px!important}#scheduleSection>.net-card{padding-left:2px!important;padding-right:2px!important}#weeklyScheduleGrid .schedule-item{font-size:clamp(6px,1.7vw,9px)!important;padding:2px!important;overflow-wrap:anywhere!important}#weeklyScheduleGrid .schedule-item b{font-size:clamp(7px,1.8vw,10px)!important}}
-</style>
-
-<style id="weekly-calendar-flex-row">
-/* Use a non-wrapping flex row so all seven days stay side-by-side on narrow screens. */
-#scheduleSection{display:block!important;width:100%!important;max-width:none!important}
-#scheduleSection>.net-card:last-of-type{display:block!important;width:100%!important;max-width:none!important;min-width:0!important}
-#weeklyScheduleGrid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:stretch!important;gap:3px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important}
-#weeklyScheduleGrid>.schedule-day{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;padding:3px 2px!important;overflow-wrap:anywhere!important}
-#weeklyScheduleGrid>.schedule-day h4{font-size:clamp(6px,1.6vw,12px)!important;line-height:1.15!important;text-align:center!important;overflow-wrap:anywhere!important}
-#weeklyScheduleGrid .schedule-item{font-size:clamp(6px,1.3vw,11px)!important;line-height:1.2!important;padding:2px!important;margin:3px 0!important;overflow-wrap:anywhere!important;word-break:break-word!important}
-#weeklyScheduleGrid .schedule-item b{font-size:clamp(6px,1.4vw,11px)!important;line-height:1.15!important;overflow-wrap:anywhere!important}
 </style>
 </head><body>
 <header class="brand-banner">
@@ -497,9 +393,25 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  };
  const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  function drawSchedules(rows){
-  $('weeklyScheduleGrid').style.cssText='display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;width:100%!important;max-width:none!important;gap:clamp(2px,0.6vw,8px)!important;box-sizing:border-box;';$('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.map((r,index)=>({r,index})).filter(x=>Number(x.r.day_of_week)===i).sort((a,b)=>String(a.r.start_time).localeCompare(String(b.r.start_time))).map(({r,index})=>'<div class="schedule-item"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px"><b>'+esc(r.net_name)+'</b>'+(scheduleUser&&r.owner_id===scheduleUser.id?'<span style="white-space:nowrap"><button type="button" data-schedule-edit="'+index+'" title="Edit your net" aria-label="Edit '+esc(r.net_name)+'" style="border:1px solid #cbd8ce;background:#fff;color:#176735;border-radius:6px;padding:3px 7px;cursor:pointer">✏️</button> <button type="button" data-schedule-delete="'+index+'" title="Delete your net" aria-label="Delete '+esc(r.net_name)+'" style="border:1px solid #e4bcbc;background:#fff;color:#a52d2d;border-radius:6px;padding:3px 7px;cursor:pointer">🗑️</button></span>':'')+'</div>'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+'<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
-  $('weeklyScheduleGrid').querySelectorAll('[data-schedule-edit]').forEach(btn=>btn.onclick=()=>editWeeklyNet(rows[Number(btn.dataset.scheduleEdit)]));
-  $('weeklyScheduleGrid').querySelectorAll('[data-schedule-delete]').forEach(btn=>btn.onclick=()=>deleteWeeklyNet(rows[Number(btn.dataset.scheduleDelete)]));
+  const grid=$('weeklyScheduleGrid');
+  grid.innerHTML=weekdays.map((day,i)=>{
+   const dayRows=rows.map((r,index)=>({r,index}))
+    .filter(x=>Number(x.r.day_of_week)===i)
+    .sort((a,b)=>String(a.r.start_time).localeCompare(String(b.r.start_time)));
+   const entries=dayRows.map(({r,index})=>
+    '<div class="schedule-item"><div class="schedule-item-heading"><b>'+esc(r.net_name)+'</b>'+
+    (scheduleUser&&r.owner_id===scheduleUser.id?
+     '<span class="schedule-item-actions"><button type="button" data-schedule-edit="'+index+'" title="Edit your net" aria-label="Edit '+esc(r.net_name)+'">✏️</button> <button type="button" data-schedule-delete="'+index+'" title="Delete your net" aria-label="Delete '+esc(r.net_name)+'">🗑️</button></span>':'')+
+    '</div><div class="schedule-item-details">'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+
+    '<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+
+    '<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+
+    (r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+'</div></div>'
+   ).join('');
+   return '<section class="schedule-day"><h4>'+day+'</h4><div class="schedule-day-items">'+
+    (entries||'<p class="net-muted schedule-empty">No nets</p>')+'</div></section>';
+  }).join('');
+  grid.querySelectorAll('[data-schedule-edit]').forEach(btn=>btn.onclick=()=>editWeeklyNet(rows[Number(btn.dataset.scheduleEdit)]));
+  grid.querySelectorAll('[data-schedule-delete]').forEach(btn=>btn.onclick=()=>deleteWeeklyNet(rows[Number(btn.dataset.scheduleDelete)]));
  }
  async function editWeeklyNet(net){
   if(!scheduleUser||!net||net.owner_id!==scheduleUser.id){scheduleStatus('You can edit only weekly nets submitted from your signed-in account.',true);return}
