@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 330" role="img" aria-labelledby="title desc">
+<title id="title">INgmrsMAP — Indiana GMRS Community Map</title><desc id="desc">Indiana outline, radio tower and signal waves, handheld GMRS radio, and bold green and white INgmrsMAP lettering.</desc>
+<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#76e34d"/><stop offset="1" stop-color="#16852d"/></linearGradient><filter id="s" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<path d="M36 35h260v182l-45 13-24 48-37 14-31-13-30 17-37-12-34 12-34-20-18-47z" fill="#070b08" stroke="#4bd52d" stroke-width="5"/>
+<path d="M45 218c36-13 47-10 71-25 19-13 31-6 46 5 17 13 34 4 47-10 14-14 27-6 39 4" fill="none" stroke="#1d8e35" stroke-width="8"/>
+<g fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round"><path d="M100 93q-34 37 0 74"/><path d="M124 105q-22 25 0 50"/><path d="M199 93q34 37 0 74"/><path d="M175 105q22 25 0 50"/></g>
+<path d="M149 83v128m-37 0h74m-66-30h58m-49-30h40m-30-30h20m-51 90 41-128 41 128m-68-60 54 0m-43-30 34 0" fill="none" stroke="#f2f5f2" stroke-width="5" stroke-linejoin="round"/><circle cx="149" cy="80" r="8" fill="#fff"/>
+<g transform="translate(820 26) rotate(10)"><rect x="55" y="0" width="19" height="95" rx="9" fill="#161c18" stroke="#aeb8b0" stroke-width="4"/><rect x="22" y="65" width="92" height="172" rx="22" fill="#101511" stroke="#64d33d" stroke-width="5"/><rect x="34" y="91" width="68" height="40" rx="7" fill="#8be64e" stroke="#d6f5c6" stroke-width="3"/><text x="68" y="118" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="900" fill="#101511">GMRS</text><g fill="#a8b4aa"><circle cx="45" cy="154" r="7"/><circle cx="68" cy="154" r="7"/><circle cx="91" cy="154" r="7"/></g><path d="M48 185h40m-40 16h40" stroke="#77857a" stroke-width="6" stroke-linecap="round"/></g>
+<path d="M307 155Q540 25 814 130" fill="none" stroke="#37bb2c" stroke-width="8" stroke-linecap="round"/>
+<text x="300" y="218" font-family="Arial Black,Arial,sans-serif" font-size="118" font-weight="900" letter-spacing="-6" fill="#050805" stroke="#050805" stroke-width="18" paint-order="stroke">IN<tspan fill="#55d52f">gmrs</tspan><tspan fill="#fff">MAP</tspan></text>
+<path d="M305 238h755" stroke="#48d332" stroke-width="5"/>
+<text x="315" y="278" font-family="Arial,sans-serif" font-size="28" font-weight="800" letter-spacing="4" fill="#f4f7f4">INDIANA GMRS COMMUNITY MAP</text>
+<path d="M315 294h740" stroke="#258c32" stroke-width="3"/>
+<text x="550" y="320" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#a8c6ae">CONNECTING OPERATORS ACROSS ALL 92 COUNTIES</text>
+</svg>
