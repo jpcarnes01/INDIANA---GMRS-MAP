@@ -11,7 +11,7 @@
 :root{--ink:#151a17;--muted:#66736a;--green:#238746;--green-dark:#176735;--green-soft:#eaf5ed;--line:#dce5de;--paper:#fff;--page:#f4f7f4}
 body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--page)}
 .brand-banner{min-height:190px;padding:28px 18px 30px;background:linear-gradient(145deg,#090d0b,#18251c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-bottom:4px solid var(--green);gap:10px}
-.brand-logo{display:block;width:min(100%,980px);height:auto;max-height:270px;object-fit:contain}
+.brand-logo{display:block;width:min(100%,560px);height:auto;max-height:none;object-fit:contain}
 .net-nav{justify-content:center;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;gap:10px}
 .net-nav button,.net-btn{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:8px;padding:10px 16px;font-weight:650;transition:background .15s,border-color .15s,transform .15s}
 .net-nav button:hover,.net-btn:hover{background:var(--green-dark);border-color:var(--green-dark)}
@@ -39,12 +39,12 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,
 a{color:var(--green-dark)}
 .net-muted{color:var(--muted)}
 .net-status{color:var(--green-dark)}
-@media(max-width:600px){.brand-banner{min-height:170px;padding:23px 14px}.brand-logo{max-height:190px}.net-nav button{flex:1}.net-panel{padding:16px 10px 30px}}
+@media(max-width:600px){.brand-banner{min-height:170px;padding:23px 14px}.brand-logo{width:min(100%,460px);max-height:none}.net-nav button{flex:1}.net-panel{padding:16px 10px 30px}}
  .net-nav button{background:var(--green);border:1px solid var(--green)}.net-nav button.active{background:#151a17;border-color:#151a17}
 </style>
 <style>/* Weekly calendar: seven day columns in one horizontal row */#weeklyScheduleGrid.schedule-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-flow:row;align-items:stretch;gap:9px;width:100%;overflow-x:auto;padding:10px 0}#weeklyScheduleGrid>.schedule-day{min-width:0;background:#f6faf6;border:1px solid var(--line);border-radius:9px;padding:10px;min-height:130px}#weeklyScheduleGrid .schedule-day h4{margin:0 0 9px;color:var(--green-dark)}#weeklyScheduleGrid .schedule-item{background:#fff;border:1px solid #dce8de;border-left:3px solid var(--green);border-radius:7px;padding:8px;margin:7px 0;font-size:12px;line-height:1.45;overflow-wrap:anywhere}#weeklyScheduleGrid .schedule-item b{font-size:13px}@media(max-width:760px){#weeklyScheduleGrid.schedule-grid{grid-template-columns:repeat(7,minmax(155px,1fr))!important;}}</style>\n</head><body>
 <header class="brand-banner">
- <img class="brand-logo" src="assets/ingmrsmap-logo.svg" alt="INgmrsMAP — Indiana GMRS Community Map">
+ <img class="brand-logo" src="assets/ingmrsmap-logo.png" alt="INgmrsMAP — Indiana GMRS Community Map">
 </header>
 
 <style>
