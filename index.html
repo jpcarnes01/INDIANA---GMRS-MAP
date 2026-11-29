@@ -248,19 +248,19 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 
 <section id="scheduleSection" class="net-panel">
  <h2>Indiana GMRS Net Schedules</h2>
- <p class="net-muted">Browse recurring weekly nets Sunday through Saturday. Sign in with your email to publish a net and manage only the listings submitted from your account. Changes publish immediately.</p>
+ <p class="net-muted">Browse the weekly calendar Sunday through Saturday. Anyone can submit a new net or suggest an edit. All submissions remain marked “Needs Verification” until the site administrator approves them.</p>
  <div class="net-card">
-  <h3>Organizer sign-in</h3>
-  <p class="net-muted">Sign in with your email to manage only the weekly nets you submitted. A secure sign-in link will be emailed to you.</p>
+  <h3>Site administrator sign-in</h3>
+  <p class="net-muted">Administrator access is only needed to review and verify community submissions. Everyone else can submit nets and suggest edits without signing in.</p>
   <div class="net-grid">
    <div class="net-field"><label for="scheduleAuthEmail">Email address</label><input id="scheduleAuthEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
   </div>
-  <div class="net-actions"><button class="net-btn" id="scheduleSignIn" type="button">Email Me a Sign-In Link</button><button class="net-btn secondary" id="scheduleSignOut" type="button" hidden>Sign Out</button><span id="scheduleAuthStatus" class="net-status" aria-live="polite">Not signed in. You can still view the public calendar.</span></div>
+  <div class="net-actions"><button class="net-btn" id="scheduleSignIn" type="button">Email Me a Sign-In Link</button><button class="net-btn secondary" id="scheduleSignOut" type="button" hidden>Sign Out</button><span id="scheduleAuthStatus" class="net-status" aria-live="polite">Public submissions are open. Only the site administrator can verify them.</span></div>
  </div>
  <div class="net-card">
   <button class="net-btn" id="toggleScheduleForm" type="button" aria-expanded="false" aria-controls="scheduleFormWrap">＋ Add a Weekly Net</button>
   <div id="scheduleFormWrap" hidden style="margin-top:16px">
-   <h3>Add a Weekly Net</h3>
+   <h3>Submit a Weekly Net</h3>
    <div class="net-grid">
     <div class="net-field"><label for="schedName">Net name</label><input id="schedName" maxlength="100" placeholder="e.g. Central Indiana GMRS Net" required></div>
     <div class="net-field"><label for="schedType">Net type</label><select id="schedType"><option value="Repeater">Repeater</option><option value="Simplex">Simplex</option></select></div>
@@ -274,13 +274,20 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
     <div class="net-field"><label for="schedTone">PL tone / code</label><input id="schedTone" maxlength="30" placeholder="e.g. 141.3 Hz or D023N"></div>
     <div class="net-field"><label for="schedContact">Organizer call sign (optional)</label><input id="schedContact" maxlength="30" placeholder="GMRS call sign"></div>
    </div>
-   <div class="net-actions"><button class="net-btn" id="publishSchedule" type="button">Publish Weekly Net</button><span id="scheduleStatus" class="net-status" aria-live="polite">Connect the shared calendar database to publish schedules.</span></div>
-   <p class="net-muted">Schedules are public and appear immediately after submission. Do not enter private information.</p>
+   <div class="net-actions"><button class="net-btn" id="publishSchedule" type="button">Send for Verification</button><span id="scheduleStatus" class="net-status" aria-live="polite">Connect the shared calendar database to publish schedules.</span></div>
+   <p class="net-muted">Your submission will appear on the calendar with a “Needs Verification” label. It becomes an official listing only after administrator approval. Do not enter private information.</p>
   </div>
  </div>
  <div class="net-card">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Weekly Calendar</h3><button class="net-btn secondary" id="refreshSchedules" type="button">Refresh Calendar</button></div>
   <div id="weeklyScheduleGrid" class="schedule-grid"><p class="net-muted">The calendar will load after the database is connected.</p></div>
+ </div>
+ <div id="weeklyNetAdminPanel" class="net-card" hidden>
+  <h3>Administrator · Weekly Net Verification</h3>
+  <p class="net-muted">Only the site administrator can approve or reject new net listings and proposed edits. Approved additions become public calendar entries; approved edits replace the current listing details.</p>
+  <div class="net-actions"><button class="net-btn secondary" id="refreshWeeklyNetReviews" type="button">Refresh Review Queue</button></div>
+  <p id="weeklyNetReviewStatus" class="net-status" aria-live="polite"></p>
+  <div id="weeklyNetReviewQueue"></div>
  </div>
 </section>
 
@@ -367,12 +374,18 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   return scheduleClient;
  }
  function updateScheduleAuthUI(){
-  $('scheduleAuthStatus').textContent=scheduleUser?'Signed in as '+(scheduleUser.email||'your account')+'. You can edit or delete only nets you submitted.':'Not signed in. You can still view the public calendar; sign in to manage your own nets.';
-  $('scheduleSignIn').hidden=!!scheduleUser;$('scheduleSignOut').hidden=!scheduleUser;
+  $('scheduleAuthStatus').textContent=isRepeaterAdmin()
+   ?'Administrator signed in as '+(scheduleUser.email||'your account')+'. You can verify community submissions.'
+   :'Public submissions are open. Only the site administrator can verify them.';
+  $('scheduleSignIn').hidden=isRepeaterAdmin();$('scheduleSignOut').hidden=!scheduleUser;
  }
 
  function isRepeaterAdmin(){return !!(scheduleUser&&scheduleUser.app_metadata&&scheduleUser.app_metadata.role==='admin')}
- function updateRepeaterAdminUI(){const panel=$('repeaterAdminPanel');if(!panel)return;panel.hidden=!isRepeaterAdmin();if(isRepeaterAdmin())loadRepeaterReviewQueue()}
+ function updateRepeaterAdminUI(){
+  const panel=$('repeaterAdminPanel'),netPanel=$('weeklyNetAdminPanel');
+  if(panel){panel.hidden=!isRepeaterAdmin();if(isRepeaterAdmin())loadRepeaterReviewQueue()}
+  if(netPanel){netPanel.hidden=!isRepeaterAdmin();if(isRepeaterAdmin())loadWeeklyNetReviewQueue()}
+ }
  async function loadRepeaterReviewQueue(){if(!isRepeaterAdmin())return;const client=initScheduleClient();if(!client)return;$('repeaterReviewStatus').textContent='Loading pending submissions…';const {data,error}=await client.from('repeater_submissions').select('*').eq('status','pending').order('created_at',{ascending:true});if(error){$('repeaterReviewStatus').textContent='Could not load review queue: '+error.message;return}const items=data||[];$('repeaterReviewStatus').textContent=items.length+' pending submission(s).';$('repeaterReviewQueue').innerHTML=items.length?items.map(item=>{const p=item.payload||{};return '<div class="net-announcement"><div><b>'+esc(p.name||item.target_name||'Unnamed repeater')+'</b><br>'+esc(p.frequency||'')+' · '+esc(p.city||'')+' · '+esc(p.county||'')+'<br>Access: '+esc(p.access_type||'Unknown')+' · Tones: '+esc(p.tone_in||'—')+' / '+esc(p.tone_out||'—')+'<br>Submitted by: '+esc(p.submitter_callsign||'Not provided')+' · '+esc(item.created_at||'Date unavailable')+'</div><span><button class="net-btn" data-review-id="'+esc(item.id)+'" data-review-status="approved" type="button">Approve</button> <button class="net-btn danger" data-review-id="'+esc(item.id)+'" data-review-status="rejected" type="button">Reject</button></span></div>'}).join(''):'<p class="net-muted">No pending submissions.</p>';$('repeaterReviewQueue').querySelectorAll('[data-review-id]').forEach(btn=>btn.onclick=()=>reviewRepeaterSubmission(btn.dataset.reviewId,btn.dataset.reviewStatus))}
  async function reviewRepeaterSubmission(id,status){if(!isRepeaterAdmin())return;const client=initScheduleClient();if(!client)return;const {data,error}=await client.from('repeater_submissions').update({status,reviewed_at:new Date().toISOString(),reviewer_id:scheduleUser.id}).eq('id',id).eq('status','pending').select('id');if(error){$('repeaterReviewStatus').textContent='Could not update submission: '+error.message;return}if(!data||!data.length){$('repeaterReviewStatus').textContent='No change was made. Refresh the queue and try again.';return}$('repeaterReviewStatus').textContent='Submission marked '+status+'. '+(status==='approved'?'Add the verified record to the directory data before it appears publicly.':'');await loadRepeaterReviewQueue()}
  $('refreshRepeaterReviews').onclick=loadRepeaterReviewQueue;
@@ -387,7 +400,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(!client){$('scheduleAuthStatus').textContent='Calendar database is not configured.';return}
   if(!email){$('scheduleAuthStatus').textContent='Enter your email address first.';return}
   $('scheduleSignIn').disabled=true;$('scheduleAuthStatus').textContent='Sending your secure sign-in link…';
-  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:'https://jpcarnes01.github.io/INDIANA---GMRS-MAP/'}});
+  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:'https://ingmrsmap.com/'}});
   $('scheduleSignIn').disabled=false;
   $('scheduleAuthStatus').textContent=error?'Could not send sign-in link: '+error.message:'Check your email for the sign-in link. Open it on this device to sign in.';
  };
@@ -397,30 +410,33 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   $('scheduleAuthStatus').textContent=error?'Could not sign out: '+error.message:'You are signed out.';
  };
  const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
- function drawSchedules(rows){
+ function drawSchedules(rows,pending){
   const grid=$('weeklyScheduleGrid');
+  const pendingEdits=new Set(pending.filter(x=>x.submission_type==='edit').map(x=>String(x.target_net_id)));
   grid.innerHTML=weekdays.map((day,i)=>{
    const dayRows=rows.map((r,index)=>({r,index}))
     .filter(x=>Number(x.r.day_of_week)===i)
     .sort((a,b)=>String(a.r.start_time).localeCompare(String(b.r.start_time)));
    const entries=dayRows.map(({r,index})=>
     '<div class="schedule-item"><div class="schedule-item-heading"><b>'+esc(r.net_name)+'</b>'+
-    (scheduleUser&&r.owner_id===scheduleUser.id?
-     '<span class="schedule-item-actions"><button type="button" data-schedule-edit="'+index+'" title="Edit your net" aria-label="Edit '+esc(r.net_name)+'">✏️</button> <button type="button" data-schedule-delete="'+index+'" title="Delete your net" aria-label="Delete '+esc(r.net_name)+'">🗑️</button></span>':'')+
+    '<span class="schedule-item-actions"><button type="button" data-schedule-edit="'+index+'" title="Suggest an edit" aria-label="Suggest an edit to '+esc(r.net_name)+'">✏️</button></span>'+
     '</div><div class="schedule-item-details">'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+
     '<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+
     '<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+
-    (r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+'</div></div>'
+    (r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+
+    (pendingEdits.has(String(r.id))?'<br><b class="net-status">Edit needs verification</b>':'')+'</div></div>'
    ).join('');
+   const pendingAdds=pending.filter(x=>x.submission_type==='add'&&Number(x.payload?.day_of_week)===i).map(x=>{
+    const p=x.payload||{};
+    return '<div class="schedule-item" style="border-left-color:#d69b21;background:#fffaf0"><div class="schedule-item-heading"><b>'+esc(p.net_name||'Community net submission')+'</b></div><div class="schedule-item-details"><b style="color:#9a6700">Needs Verification</b><br>'+esc(p.net_type||'Repeater')+' net · '+esc(String(p.start_time||'').slice(0,5))+'<br>'+esc(p.frequency_mhz||'')+'<br>'+esc(p.location||'')+'</div></div>';
+   }).join('');
    return '<section class="schedule-day"><h4>'+day+'</h4><div class="schedule-day-items">'+
-    (entries||'<p class="net-muted schedule-empty">No nets</p>')+'</div></section>';
+    (entries+pendingAdds||'<p class="net-muted schedule-empty">No nets</p>')+'</div></section>';
   }).join('');
   grid.querySelectorAll('[data-schedule-edit]').forEach(btn=>btn.onclick=()=>editWeeklyNet(rows[Number(btn.dataset.scheduleEdit)]));
-  grid.querySelectorAll('[data-schedule-delete]').forEach(btn=>btn.onclick=()=>deleteWeeklyNet(rows[Number(btn.dataset.scheduleDelete)]));
  }
  async function editWeeklyNet(net){
-  if(!scheduleUser||!net||net.owner_id!==scheduleUser.id){scheduleStatus('You can edit only weekly nets submitted from your signed-in account.',true);return}
-  if(net.id===undefined||net.id===null){scheduleStatus('This calendar entry has no database ID, so it cannot be edited.',true);return}
+  if(!net||net.id===undefined||net.id===null){scheduleStatus('This calendar entry cannot be edited.',true);return}
   const ask=(label,current)=>prompt(label,current==null?'':String(current));
   const name=ask('Net name',net.net_name);if(name===null)return;
   const type=ask('Net type (Repeater or Simplex)',net.net_type||'Repeater');if(type===null)return;
@@ -437,28 +453,62 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   }
   const client=initScheduleClient();if(!client){scheduleStatus('Database is not connected.',true);return}
   const changes={net_name:name.trim(),net_type:normalizedType==='simplex'?'Simplex':'Repeater',day_of_week:dayNumber,start_time:time.trim(),frequency_mhz:frequency.trim(),location:location.trim(),tone_type:toneType.trim(),tone_value:tone.trim(),organizer_callsign:contact.trim()};
-  scheduleStatus('Saving calendar changes…');
-  const {data,error}=await client.from('Weekly_Nets').update(changes).eq('id',net.id).eq('owner_id',scheduleUser.id).select('id');
-  if(error){scheduleStatus('Could not save changes: '+error.message,true);return}
-  if(!data||!data.length){scheduleStatus('No changes saved. Only the account that submitted this net can edit it.',true);return}
-  scheduleStatus('Weekly net updated.');await loadSchedules();
+  scheduleStatus('Sending your suggested edit for verification…');
+  const {error}=await client.from('weekly_net_submissions').insert({submission_type:'edit',target_net_id:net.id,payload:changes,status:'pending'});
+  if(error){scheduleStatus('Could not submit suggested edit: '+error.message,true);return}
+  scheduleStatus('Thanks! Your suggested edit is marked Needs Verification. The current listing remains unchanged until approved.');
+  await loadSchedules();
  }
- async function deleteWeeklyNet(net){
-  if(!scheduleUser||!net||net.owner_id!==scheduleUser.id){scheduleStatus('You can delete only weekly nets submitted from your signed-in account.',true);return}
-  if(!confirm('Permanently delete your weekly net "'+net.net_name+'"?'))return;
+ async function loadWeeklyNetReviewQueue(){
+  if(!isRepeaterAdmin())return;
   const client=initScheduleClient();if(!client)return;
-  const {data,error}=await client.from('Weekly_Nets').delete().eq('id',net.id).eq('owner_id',scheduleUser.id).select('id');
-  if(error){scheduleStatus('Could not delete this net: '+error.message,true);return}
-  if(!data||!data.length){scheduleStatus('Nothing deleted. Only the account that submitted this net can delete it.',true);return}
-  scheduleStatus('Your weekly net was deleted.');await loadSchedules();
+  $('weeklyNetReviewStatus').textContent='Loading pending weekly-net submissions…';
+  const {data,error}=await client.from('weekly_net_submissions').select('*').eq('status','pending').order('submitted_at',{ascending:true});
+  if(error){$('weeklyNetReviewStatus').textContent='Could not load review queue: '+error.message;return}
+  const items=data||[];
+  $('weeklyNetReviewStatus').textContent=items.length+' pending submission(s).';
+  $('weeklyNetReviewQueue').innerHTML=items.length?items.map(item=>{
+   const p=item.payload||{},isEdit=item.submission_type==='edit';
+   return '<div class="net-announcement"><div><b>'+(isEdit?'Proposed edit: ':'New net: ')+esc(p.net_name||'Unnamed net')+'</b><br>'+esc(p.net_type||'Repeater')+' · '+esc(weekdays[Number(p.day_of_week)]||'Day unknown')+' · '+esc(p.start_time||'')+'<br>'+esc(p.frequency_mhz||'')+' · '+esc(p.location||'')+'<br>'+esc(p.tone_type||'Unknown')+(p.tone_value?' · '+esc(p.tone_value):'')+(p.organizer_callsign?'<br>Call sign: '+esc(p.organizer_callsign):'')+'<br><span class="net-muted">'+(isEdit?'Editing calendar entry #'+esc(item.target_net_id):'New listing')+' · '+esc(item.submitted_at||'')+'</span></div><span><button class="net-btn" data-weekly-review-id="'+esc(item.id)+'" data-weekly-review-status="approved" type="button">Verify</button> <button class="net-btn danger" data-weekly-review-id="'+esc(item.id)+'" data-weekly-review-status="rejected" type="button">Reject</button></span></div>';
+  }).join(''):'<p class="net-muted">No pending weekly-net submissions.</p>';
+  $('weeklyNetReviewQueue').querySelectorAll('[data-weekly-review-id]').forEach(btn=>btn.onclick=()=>reviewWeeklyNetSubmission(btn.dataset.weeklyReviewId,btn.dataset.weeklyReviewStatus));
  }
+ async function reviewWeeklyNetSubmission(id,status){
+  if(!isRepeaterAdmin())return;
+  const client=initScheduleClient();if(!client)return;
+  const {data:item,error:readError}=await client.from('weekly_net_submissions').select('*').eq('id',id).eq('status','pending').maybeSingle();
+  if(readError||!item){$('weeklyNetReviewStatus').textContent='Could not load that pending submission. Refresh the queue.';return}
+  if(status==='approved'){
+   if(item.submission_type==='add'){
+    const {data:existing,error:existingError}=await client.from('Weekly_Nets').select('id').eq('approved_submission_id',item.id).maybeSingle();
+    if(existingError){$('weeklyNetReviewStatus').textContent='Could not check whether this net was already published: '+existingError.message;return}
+    if(!existing){
+     const {error}=await client.from('Weekly_Nets').insert({...item.payload,approved_submission_id:item.id});
+     if(error){$('weeklyNetReviewStatus').textContent='Could not publish verified net: '+error.message;return}
+    }
+   }else{
+    const {data:updated,error}=await client.from('Weekly_Nets').update(item.payload).eq('id',item.target_net_id).select('id');
+    if(error||!updated||!updated.length){$('weeklyNetReviewStatus').textContent='Could not apply the proposed edit: '+(error?.message||'The original net no longer exists.');return}
+   }
+  }
+  const {data:changed,error}=await client.from('weekly_net_submissions').update({status,reviewed_at:new Date().toISOString(),reviewer_id:scheduleUser.id}).eq('id',id).eq('status','pending').select('id');
+  if(error||!changed||!changed.length){$('weeklyNetReviewStatus').textContent='The listing action was processed, but the review status did not update. Refresh and check the queue.';return}
+  $('weeklyNetReviewStatus').textContent=status==='approved'?'Submission verified and calendar updated.':'Submission rejected. The public calendar was not changed.';
+  await Promise.all([loadWeeklyNetReviewQueue(),loadSchedules()]);
+ }
+ $('refreshWeeklyNetReviews').onclick=loadWeeklyNetReviewQueue;
  async function loadSchedules(){
   const client=initScheduleClient();
   if(!client){$('weeklyScheduleGrid').innerHTML='<p class="net-muted">Calendar setup is not finished yet. Add the Supabase project URL and public anon key in index.html after creating the database.</p>';scheduleStatus('Waiting for Supabase project URL and anon key.');return}
   scheduleStatus('Loading public weekly schedules…');
-  const {data,error}=await client.from('Weekly_Nets').select('*').order('day_of_week').order('start_time');
+  const [{data,error},{data:pending,error:pendingError}]=await Promise.all([
+   client.from('Weekly_Nets').select('*').order('day_of_week').order('start_time'),
+   client.from('weekly_net_submissions').select('id,submission_type,target_net_id,payload,status,submitted_at').eq('status','pending').order('submitted_at')
+  ]);
   if(error){scheduleStatus('Could not load schedules: '+error.message,true);return}
-  drawSchedules(data||[]);scheduleStatus((data||[]).length+' weekly net(s) listed.');
+  if(pendingError){scheduleStatus('Could not load pending verification labels: '+pendingError.message,true);return}
+  drawSchedules(data||[],pending||[]);
+  scheduleStatus((data||[]).length+' verified net(s) · '+(pending||[]).length+' submission(s) awaiting verification.');
  }
  $('refreshSchedules').onclick=loadSchedules;
  $('toggleScheduleForm').onclick=()=>{
@@ -473,15 +523,14 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   const offsetDirection=$('schedOffsetDirection').value,offsetAmount=$('schedOffsetAmount').value;
   if(Boolean(offsetDirection)!==Boolean(offsetAmount)){scheduleStatus('Choose both an offset direction and amount, or leave both blank for no offset.',true);return}
   const frequencyDisplay=frequency_mhz+' MHz'+(offsetDirection?' ('+offsetDirection+offsetAmount+' MHz offset)':'');
-  if(!scheduleUser){scheduleStatus('Please sign in with your email before publishing a net.',true);return}
-  const row={net_name,net_type:$('schedType').value,day_of_week:Number($('schedDay').value),start_time,frequency_mhz:frequencyDisplay,location,tone_type:$('schedToneType').value,tone_value:$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim(),owner_id:scheduleUser.id};
-  $('publishSchedule').disabled=true;scheduleStatus('Publishing weekly net…');
-  const {error}=await client.from('Weekly_Nets').insert(row);
+  const row={net_name,net_type:$('schedType').value,day_of_week:Number($('schedDay').value),start_time,frequency_mhz:frequencyDisplay,location,tone_type:$('schedToneType').value,tone_value:$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim()};
+  $('publishSchedule').disabled=true;scheduleStatus('Sending your net for verification…');
+  const {error}=await client.from('weekly_net_submissions').insert({submission_type:'add',target_net_id:null,payload:row,status:'pending'});
   $('publishSchedule').disabled=false;
   if(error){scheduleStatus('Submission failed: '+error.message,true);return}
   $('schedName').value='';$('schedTime').value='';$('schedFrequency').value='';$('schedLocation').value='';$('schedTone').value='';$('schedContact').value='';$('schedOffsetDirection').value='';$('schedOffsetAmount').value='';
   $('scheduleFormWrap').hidden=true;$('toggleScheduleForm').setAttribute('aria-expanded','false');$('toggleScheduleForm').textContent='＋ Add a Weekly Net';
-  scheduleStatus('Your weekly net is now published.');await loadSchedules();
+  scheduleStatus('Thank you! Your weekly net is now listed as Needs Verification until the administrator approves it.');await loadSchedules();
  };
 
  let active=null, foundRecord=null, finishedReport=null;
