@@ -235,8 +235,8 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  const scheduleSection=$('scheduleSection');
  function showSchedules(){mapSection.classList.add('hidden');netSection.classList.remove('active');repeaterSection.classList.remove('active');scheduleSection.classList.add('active');['showMap','showNet','showRepeaters','showSchedules'].forEach(id=>$(id).classList.toggle('active',id==='showSchedules'));loadSchedules()}
  $('showSchedules').onclick=showSchedules;
- const SUPABASE_URL='PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
- const SUPABASE_ANON_KEY='PASTE_YOUR_SUPABASE_ANON_KEY_HERE';
+ const SUPABASE_URL='https://emcwfsgmwpfejnwlkrse.supabase.co';
+ const SUPABASE_ANON_KEY='sb_publishable_FgAA6_zwwKRcz_sZu_zkRA_rb6tJ9BS';
  let scheduleClient=null;
  function scheduleStatus(msg,error=false){$('scheduleStatus').textContent=msg;$('scheduleStatus').className='net-status'+(error?' error':'')}
  function initScheduleClient(){
