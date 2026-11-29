@@ -15,6 +15,11 @@ create table if not exists public.weekly_nets (
   created_at timestamptz not null default now()
 );
 
+-- Add the net type to both new and already-created schedule databases.
+alter table public.weekly_nets
+  add column if not exists net_type text not null default 'Repeater'
+  check (net_type in ('Repeater','Simplex'));
+
 alter table public.weekly_nets enable row level security;
 
 grant select, insert on public.weekly_nets to anon, authenticated;
