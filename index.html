@@ -43,20 +43,22 @@ a{color:var(--green-dark)}
  .net-nav button{background:var(--green);border:1px solid var(--green)}.net-nav button.active{background:#151a17;border-color:#151a17}
 </style>
 <style id="weekly-calendar-horizontal">
-/* Keep all seven weekdays on one horizontal line. Narrow screens can scroll sideways. */
+/* Use the full available calendar width; keep weekday columns readable on phones. */
 #weeklyScheduleGrid.schedule-grid{
- display:flex!important;
- flex-flow:row nowrap!important;
+ display:grid!important;
+ grid-template-columns:repeat(7,minmax(0,1fr));
  align-items:stretch;
  gap:9px;
- width:100%;
- overflow-x:auto!important;
- overflow-y:hidden;
+ width:100%!important;
+ max-width:none!important;
+ box-sizing:border-box;
+ overflow:visible!important;
  padding:10px 0 14px;
 }
 #weeklyScheduleGrid>.schedule-day{
- flex:1 0 0;
- min-width:0;
+ width:auto!important;
+ min-width:0!important;
+ box-sizing:border-box;
  background:#f6faf6;
  border:1px solid var(--line);
  border-radius:9px;
@@ -74,10 +76,11 @@ a{color:var(--green-dark)}
  font-size:12px;
  line-height:1.45;
  overflow-wrap:anywhere;
+ word-break:normal;
 }
-#weeklyScheduleGrid .schedule-item b{font-size:13px}
+#weeklyScheduleGrid .schedule-item b{font-size:13px;overflow-wrap:anywhere}
 @media(max-width:900px){
- #weeklyScheduleGrid>.schedule-day{flex:0 0 155px;min-width:155px}
+ #weeklyScheduleGrid.schedule-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 
