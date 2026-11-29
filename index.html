@@ -132,7 +132,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 @media print{body.print-net>*:not(#netPrint){display:none!important}#netPrint{display:block!important}}
 #netPrint{display:none}
 </style>
-<div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button><button id="showRepeaters" type="button">Indiana Repeater Directory</button><button id="showSchedules" type="button">Net Schedules</button></div><section id="mapSection">
+<div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button><button id="showRepeaters" type="button">Indiana Repeater Directory</button><button id="showSchedules" type="button">Net Schedules</button><button id="showSupport" type="button">Support INgmrsMAP</button></div><section id="mapSection">
 <div class="toolbar">
  <div class="search-row">
   <select id="searchBy" aria-label="Search criteria"><option value="">Select search criteria…</option><option value="call_sign">Call Sign</option><option value="name">Licensee Name</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="city">City</option></select>
@@ -267,6 +267,22 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
   <div id="weeklyScheduleGrid" class="schedule-grid"><p class="net-muted">The calendar will load after the database is connected.</p></div>
  </div>
 </section>
+
+<section id="supportSection" class="net-panel">
+ <h2>Support INgmrsMAP</h2>
+ <p class="net-muted">If INgmrsMAP has been useful to you, a voluntary contribution helps support the time and effort that go into building and maintaining this community resource. Thank you for helping keep it available to everyone!</p>
+ <div class="net-card">
+  <h3>Choose a way to donate</h3>
+  <p class="net-muted">Donations are completely optional. All map, logger, repeater directory, and net schedule features remain free for everyone.</p>
+  <div class="net-actions">
+   <a class="net-btn" href="https://cash.app/$Jimbos1yce" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Donate with Cash App</a>
+   <a class="net-btn" href="https://venmo.com/u/Jimmy-Carnes-1" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Donate with Venmo</a>
+   <a class="net-btn secondary" href="https://www.paypal.com/" target="_blank" rel="noopener noreferrer" style="display:inline-block;text-decoration:none">Open PayPal</a>
+  </div>
+  <p class="net-muted" style="margin-top:14px"><b>PayPal recipient:</b> jpcarnes01@gmail.com. Open PayPal and use this email address to send your contribution. A direct PayPal.Me or PayPal donation link can be added once you create or share one.</p>
+ </div>
+ <p class="net-muted">Every contribution is appreciated, but never expected. Thanks for being part of the Indiana GMRS community!</p>
+</section>
 <div id="netPrint"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -308,12 +324,23 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  const toolbar=document.querySelector('.toolbar'), stats=document.querySelector('.stats'), map=document.getElementById('map'), note=document.querySelector('.note');
  const searchResults=document.getElementById('searchResults');
  [toolbar,stats,map,searchResults,note].forEach(el=>{if(el)mapSection.appendChild(el)});
- $('showMap').onclick=()=>{mapSection.classList.remove('hidden');netSection.classList.remove('active');repeaterSection.classList.remove('active');$('showNet').classList.remove('active');$('showRepeaters').classList.remove('active');$('showMap').classList.add('active');setTimeout(()=>map.invalidateSize(),50)};
- $('showNet').onclick=()=>{mapSection.classList.add('hidden');netSection.classList.add('active');repeaterSection.classList.remove('active');$('showMap').classList.remove('active');$('showRepeaters').classList.remove('active');$('showNet').classList.add('active')};
- $('showRepeaters').onclick=()=>{mapSection.classList.add('hidden');netSection.classList.remove('active');repeaterSection.classList.add('active');$('showMap').classList.remove('active');$('showNet').classList.remove('active');$('showRepeaters').classList.add('active');loadRepeaterDirectory()};
- const scheduleSection=$('scheduleSection');
- function showSchedules(){mapSection.classList.add('hidden');netSection.classList.remove('active');repeaterSection.classList.remove('active');scheduleSection.classList.add('active');['showMap','showNet','showRepeaters','showSchedules'].forEach(id=>$(id).classList.toggle('active',id==='showSchedules'));loadSchedules()}
- $('showSchedules').onclick=showSchedules;
+ const scheduleSection=$('scheduleSection'),supportSection=$('supportSection');
+ function activateTab(tab){
+  mapSection.classList.toggle('hidden',tab!=='showMap');
+  netSection.classList.toggle('active',tab==='showNet');
+  repeaterSection.classList.toggle('active',tab==='showRepeaters');
+  scheduleSection.classList.toggle('active',tab==='showSchedules');
+  supportSection.classList.toggle('active',tab==='showSupport');
+  ['showMap','showNet','showRepeaters','showSchedules','showSupport'].forEach(id=>$(id).classList.toggle('active',id===tab));
+  if(tab==='showMap')setTimeout(()=>map.invalidateSize(),50);
+  if(tab==='showRepeaters')loadRepeaterDirectory();
+  if(tab==='showSchedules')loadSchedules();
+ }
+ $('showMap').onclick=()=>activateTab('showMap');
+ $('showNet').onclick=()=>activateTab('showNet');
+ $('showRepeaters').onclick=()=>activateTab('showRepeaters');
+ $('showSchedules').onclick=()=>activateTab('showSchedules');
+ $('showSupport').onclick=()=>activateTab('showSupport');
  const SUPABASE_URL='https://emcwfsgmwpfejnwlkrse.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_FgAA6_zwwKRcz_sZu_zkRA_rb6tJ9BS';
  let scheduleClient=null;
