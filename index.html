@@ -166,6 +166,7 @@ a{color:var(--green-dark)}
   </div>
   <p id="repeaterStatus" class="net-muted" aria-live="polite">Loading repeater directory…</p>
   <div class="net-table-wrap"><table class="net-table"><thead><tr><th>Repeater</th><th>Frequency</th><th>Tone Type</th><th>Transmit Tone</th><th>Receive Tone</th><th>City</th><th>County</th><th>ZIP</th><th>Source</th></tr></thead><tbody id="repeaterRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
+  <div class="net-actions" style="margin-top:14px"><button class="net-btn secondary" id="downloadRepeaterCsv" type="button">Download Repeater CSV</button></div>
   <p class="net-muted">New repeater listings and corrections are reviewed before publication. Please provide accurate, verifiable information.</p>
  </div>
 </section>
@@ -299,6 +300,15 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   $('repeaterRows').innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.name||r.callsign||'—')+'</b></td><td>'+esc(r.frequency||'—')+'</td><td>'+esc(r.toneType||'—')+'</td><td>'+esc(r.txTone||'—')+'</td><td>'+esc(r.rxTone||'—')+'</td><td>'+esc(r.city||'—')+'</td><td>'+esc(r.county||'—')+'</td><td>'+esc(r.zip||'—')+'</td><td>'+(r.sourceUrl?'<a href="'+esc(r.sourceUrl)+'" target="_blank" rel="noopener">View</a>':esc(r.source||'—'))+'</td></tr>').join(''):'<tr><td colspan="9">'+(repeaterData.length?'No matching repeaters.':'No repeater records are loaded yet. An authorized source feed must be configured first.')+'</td></tr>';
   $('repeaterStatus').textContent=rows.length+' repeater listing(s)'+(repeaterData.length?' · Updated '+(window.repeaterUpdated||'date not provided'):' · Awaiting authorized data feed');
  }
+ $('downloadRepeaterCsv').addEventListener('click',()=>{
+  if(!repeaterData.length){$('repeaterStatus').textContent='No repeater records are available to download.';return}
+  const headers=['Repeater','Frequency','Tone Type','Transmit Tone','Receive Tone','City','County','ZIP','Access Type','Source'];
+  const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[headers,...repeaterData.map(r=>[r.name||r.callsign,r.frequency,r.toneType,r.txTone,r.rxTone,r.city,r.county,r.zip,r.access_type,r.sourceUrl||r.source])];
+  const csv='\\uFEFF'+lines.map(row=>row.map(cell).join(',')).join('\\r\\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='indiana-gmrs-repeaters.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ });
  async function loadRepeaterDirectory(){
   if(repeaterLoaded)return;repeaterLoaded=true;
   try{const res=await fetch('data/indiana_repeaters.json?v=20261128-county-zip',{cache:'no-store'});if(!res.ok)throw Error('Directory data unavailable');const data=await res.json();repeaterData=Array.isArray(data.repeaters)?data.repeaters:[];window.repeaterUpdated=data.updated||'date not provided';renderRepeaters()}
