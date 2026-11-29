@@ -168,20 +168,25 @@ a{color:var(--green-dark)}
  <h2>Indiana GMRS Net Schedules</h2>
  <p class="net-muted">Browse recurring weekly nets Sunday through Saturday. Anyone can add a schedule; listings publish immediately and are not pre-approved. Please submit accurate information.</p>
  <div class="net-card">
-  <h3>Add a Weekly Net</h3>
-  <div class="net-grid">
-   <div class="net-field"><label for="schedName">Net name</label><input id="schedName" maxlength="100" placeholder="e.g. Central Indiana GMRS Net" required></div>
-   <div class="net-field"><label for="schedType">Net type</label><select id="schedType"><option value="Repeater">Repeater</option><option value="Simplex">Simplex</option></select></div>
-   <div class="net-field"><label for="schedDay">Day of week</label><select id="schedDay"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
-   <div class="net-field"><label for="schedTime">Start time (your local time)</label><input id="schedTime" type="time" required></div>
-   <div class="net-field"><label for="schedFrequency">Frequency (MHz)</label><input id="schedFrequency" maxlength="30" placeholder="462.650" required></div>
-   <div class="net-field"><label for="schedLocation">Location / repeater</label><input id="schedLocation" maxlength="120" placeholder="City, county, or repeater name" required></div>
-   <div class="net-field"><label for="schedToneType">Tone type</label><select id="schedToneType"><option>CTCSS</option><option>DCS</option><option>DPL</option><option>Other</option><option>No tone</option><option>Unknown</option></select></div>
-   <div class="net-field"><label for="schedTone">PL tone / code</label><input id="schedTone" maxlength="30" placeholder="e.g. 141.3 Hz or D023N"></div>
-   <div class="net-field"><label for="schedContact">Organizer call sign (optional)</label><input id="schedContact" maxlength="30" placeholder="GMRS call sign"></div>
+  <button class="net-btn" id="toggleScheduleForm" type="button" aria-expanded="false" aria-controls="scheduleFormWrap">＋ Add a Weekly Net</button>
+  <div id="scheduleFormWrap" hidden style="margin-top:16px">
+   <h3>Add a Weekly Net</h3>
+   <div class="net-grid">
+    <div class="net-field"><label for="schedName">Net name</label><input id="schedName" maxlength="100" placeholder="e.g. Central Indiana GMRS Net" required></div>
+    <div class="net-field"><label for="schedType">Net type</label><select id="schedType"><option value="Repeater">Repeater</option><option value="Simplex">Simplex</option></select></div>
+    <div class="net-field"><label for="schedDay">Day of week</label><select id="schedDay"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
+    <div class="net-field"><label for="schedTime">Start time (your local time)</label><input id="schedTime" type="time" required></div>
+    <div class="net-field"><label for="schedFrequency">Frequency (MHz)</label><input id="schedFrequency" maxlength="30" placeholder="462.650" required></div>
+    <div class="net-field"><label for="schedOffsetDirection">Frequency offset direction</label><select id="schedOffsetDirection"><option value="">No offset</option><option value="+">+</option><option value="-">−</option></select></div>
+    <div class="net-field"><label for="schedOffsetAmount">Frequency offset (MHz)</label><select id="schedOffsetAmount"><option value="">Select offset</option><option value="1.000">1.000 MHz</option><option value="2.000">2.000 MHz</option><option value="3.000">3.000 MHz</option><option value="4.000">4.000 MHz</option><option value="5.000">5.000 MHz</option><option value="6.000">6.000 MHz</option><option value="7.000">7.000 MHz</option><option value="8.000">8.000 MHz</option><option value="9.000">9.000 MHz</option><option value="10.000">10.000 MHz</option></select></div>
+    <div class="net-field"><label for="schedLocation">Location / repeater</label><input id="schedLocation" maxlength="120" placeholder="City, county, or repeater name" required></div>
+    <div class="net-field"><label for="schedToneType">Tone type</label><select id="schedToneType"><option>CTCSS</option><option>DCS</option><option>DPL</option><option>Other</option><option>No tone</option><option>Unknown</option></select></div>
+    <div class="net-field"><label for="schedTone">PL tone / code</label><input id="schedTone" maxlength="30" placeholder="e.g. 141.3 Hz or D023N"></div>
+    <div class="net-field"><label for="schedContact">Organizer call sign (optional)</label><input id="schedContact" maxlength="30" placeholder="GMRS call sign"></div>
+   </div>
+   <div class="net-actions"><button class="net-btn" id="publishSchedule" type="button">Publish Weekly Net</button><span id="scheduleStatus" class="net-status" aria-live="polite">Connect the shared calendar database to publish schedules.</span></div>
+   <p class="net-muted">Schedules are public and appear immediately after submission. Do not enter private information.</p>
   </div>
-  <div class="net-actions"><button class="net-btn" id="publishSchedule" type="button">Publish Weekly Net</button><span id="scheduleStatus" class="net-status" aria-live="polite">Connect the shared calendar database to publish schedules.</span></div>
-  <p class="net-muted">Schedules are public and appear immediately after submission. Do not enter private information.</p>
  </div>
  <div class="net-card">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Weekly Calendar</h3><button class="net-btn secondary" id="refreshSchedules" type="button">Refresh Calendar</button></div>
@@ -246,7 +251,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  }
  const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  function drawSchedules(rows){
-  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.filter(r=>Number(r.day_of_week)===i).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(r=>'<div class="schedule-item"><b>'+esc(r.net_name)+'</b><br>'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(r.frequency_mhz)+' MHz<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>'+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
+  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.filter(r=>Number(r.day_of_week)===i).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(r=>'<div class="schedule-item"><b>'+esc(r.net_name)+'</b><br>'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+'<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>'+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
  }
  async function loadSchedules(){
   const client=initScheduleClient();
@@ -257,16 +262,25 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   drawSchedules(data||[]);scheduleStatus((data||[]).length+' weekly net(s) listed.');
  }
  $('refreshSchedules').onclick=loadSchedules;
+ $('toggleScheduleForm').onclick=()=>{
+  const wrap=$('scheduleFormWrap'),opening=wrap.hidden;
+  wrap.hidden=!opening;$('toggleScheduleForm').setAttribute('aria-expanded',String(opening));
+  $('toggleScheduleForm').textContent=opening?'− Close Add Net Form':'＋ Add a Weekly Net';
+ };
  $('publishSchedule').onclick=async()=>{
   const client=initScheduleClient();if(!client){scheduleStatus('Database is not connected yet. Finish the Supabase setup first.',true);return}
   const net_name=$('schedName').value.trim(),start_time=$('schedTime').value,frequency_mhz=$('schedFrequency').value.trim(),location=$('schedLocation').value.trim();
   if(!net_name||!start_time||!frequency_mhz||!location){scheduleStatus('Please complete net name, day, time, frequency, and location.',true);return}
-  const row={net_name,net_type:$('schedType').value,day_of_week:Number($('schedDay').value),start_time,frequency_mhz,location,tone_type:$('schedToneType').value,tone_value:$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim()};
+  const offsetDirection=$('schedOffsetDirection').value,offsetAmount=$('schedOffsetAmount').value;
+  if(Boolean(offsetDirection)!==Boolean(offsetAmount)){scheduleStatus('Choose both an offset direction and amount, or leave both blank for no offset.',true);return}
+  const frequencyDisplay=frequency_mhz+' MHz'+(offsetDirection?' ('+offsetDirection+offsetAmount+' MHz offset)':'');
+  const row={net_name,net_type:$('schedType').value,day_of_week:Number($('schedDay').value),start_time,frequency_mhz:frequencyDisplay,location,tone_type:$('schedToneType').value,tone_value:$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim()};
   $('publishSchedule').disabled=true;scheduleStatus('Publishing weekly net…');
   const {error}=await client.from('Weekly_Nets').insert(row);
   $('publishSchedule').disabled=false;
   if(error){scheduleStatus('Submission failed: '+error.message,true);return}
-  $('schedName').value='';$('schedTime').value='';$('schedFrequency').value='';$('schedLocation').value='';$('schedTone').value='';$('schedContact').value='';
+  $('schedName').value='';$('schedTime').value='';$('schedFrequency').value='';$('schedLocation').value='';$('schedTone').value='';$('schedContact').value='';$('schedOffsetDirection').value='';$('schedOffsetAmount').value='';
+  $('scheduleFormWrap').hidden=true;$('toggleScheduleForm').setAttribute('aria-expanded','false');$('toggleScheduleForm').textContent='＋ Add a Weekly Net';
   scheduleStatus('Your weekly net is now published.');await loadSchedules();
  };
 
