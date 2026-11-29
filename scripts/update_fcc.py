@@ -111,15 +111,27 @@ def main():
         if key in cache:
             r.update(cache[key])
 
+    # Never publish geocodes outside Indiana. FCC mailing addresses are not
+    # transmitter locations, and malformed/out-of-state matches must not become map pins.
+    for r in records:
+        lat, lon = r.get("lat"), r.get("lon")
+        if lat is not None and lon is not None and not (37.7 <= float(lat) <= 41.8 and -88.1 <= float(lon) <= -84.7):
+            r["lat"], r["lon"], r["county"] = None, None, ""
+
     CACHE_FILE.write_text(json.dumps(cache, separators=(",", ":")))
     records.sort(key=lambda r: r["call_sign"])
+    if len(records) < 1000:
+        raise RuntimeError(f"Refusing to publish unexpectedly small FCC dataset: {len(records)} records")
+    callsigns = [r["call_sign"] for r in records]
+    if len(callsigns) != len(set(callsigns)):
+        raise RuntimeError("Refusing to publish duplicate FCC call signs")
     OUT_FILE.write_text(json.dumps({
         "source": ZIP_URL,
         "updated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "count": len(records), "mapped_count": sum(r["lat"] is not None for r in records),
+        "count": len(records), "mapped_count": sum(r["lat"] is not None and r["lon"] is not None for r in records),
         "records": records
     }, separators=(",", ":")))
-    print(f"Wrote {len(records)} Indiana licenses; {sum(r['lat'] is not None for r in records)} have address coordinates.", flush=True)
+    print(f"Wrote {len(records)} Indiana licenses; {sum(r['lat'] is not None and r['lon'] is not None for r in records)} have address coordinates.", flush=True)
 
 if __name__ == "__main__":
     main()
