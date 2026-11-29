@@ -246,7 +246,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 
 <section id="scheduleSection" class="net-panel">
  <h2>Indiana GMRS Net Schedules</h2>
- <p class="net-muted">Browse recurring weekly nets Sunday through Saturday. Anyone can add a schedule; listings publish immediately and are not pre-approved. Please submit accurate information.</p>
+ <p class="net-muted">Browse recurring weekly nets Sunday through Saturday. Sign in with your email to publish a net and manage only the listings submitted from your account. Changes publish immediately.</p>
  <div class="net-card">
   <h3>Organizer sign-in</h3>
   <p class="net-muted">Sign in with your email to manage only the weekly nets you submitted. A secure sign-in link will be emailed to you.</p>
@@ -357,7 +357,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  $('showSupport').onclick=()=>activateTab('showSupport');
  const SUPABASE_URL='https://emcwfsgmwpfejnwlkrse.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_FgAA6_zwwKRcz_sZu_zkRA_rb6tJ9BS';
- let scheduleClient=null, scheduleUser=null;
+ let scheduleClient=null, scheduleUser=null, scheduleAuthInitialized=false;
  function scheduleStatus(msg,error=false){$('scheduleStatus').textContent=msg;$('scheduleStatus').className='net-status'+(error?' error':'')}
  function initScheduleClient(){
   if(!window.supabase||SUPABASE_URL.startsWith('PASTE_')||SUPABASE_ANON_KEY.startsWith('PASTE_'))return null;
@@ -371,6 +371,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  async function initializeScheduleAuth(){
   const client=initScheduleClient();if(!client)return;
   const {data}=await client.auth.getSession();scheduleUser=data.session?.user||null;updateScheduleAuthUI();
+  if(scheduleAuthInitialized)return;scheduleAuthInitialized=true;
   client.auth.onAuthStateChange((_event,session)=>{scheduleUser=session?.user||null;updateScheduleAuthUI();loadSchedules()});
  }
  $('scheduleSignIn').onclick=async()=>{
