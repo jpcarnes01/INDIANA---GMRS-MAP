@@ -252,7 +252,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   const client=initScheduleClient();
   if(!client){$('weeklyScheduleGrid').innerHTML='<p class="net-muted">Calendar setup is not finished yet. Add the Supabase project URL and public anon key in index.html after creating the database.</p>';scheduleStatus('Waiting for Supabase project URL and anon key.');return}
   scheduleStatus('Loading public weekly schedules…');
-  const {data,error}=await client.from('weekly_nets').select('*').order('day_of_week').order('start_time');
+  const {data,error}=await client.from('Weekly_Nets').select('*').order('day_of_week').order('start_time');
   if(error){scheduleStatus('Could not load schedules: '+error.message,true);return}
   drawSchedules(data||[]);scheduleStatus((data||[]).length+' weekly net(s) listed.');
  }
@@ -263,7 +263,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(!net_name||!start_time||!frequency_mhz||!location){scheduleStatus('Please complete net name, day, time, frequency, and location.',true);return}
   const row={net_name,net_type:$('schedType').value,day_of_week:Number($('schedDay').value),start_time,frequency_mhz,location,tone_type:$('schedToneType').value,tone_value:$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim()};
   $('publishSchedule').disabled=true;scheduleStatus('Publishing weekly net…');
-  const {error}=await client.from('weekly_nets').insert(row);
+  const {error}=await client.from('Weekly_Nets').insert(row);
   $('publishSchedule').disabled=false;
   if(error){scheduleStatus('Submission failed: '+error.message,true);return}
   $('schedName').value='';$('schedTime').value='';$('schedFrequency').value='';$('schedLocation').value='';$('schedTone').value='';$('schedContact').value='';
