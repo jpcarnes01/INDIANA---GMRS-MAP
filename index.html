@@ -295,7 +295,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  }
  const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  function drawSchedules(rows){
-  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.filter(r=>Number(r.day_of_week)===i).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(r=>'<div class="schedule-item"><b>'+esc(r.net_name)+'</b><br>'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+'<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>'+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
+  $('weeklyScheduleGrid').innerHTML=weekdays.map((day,i)=>'<div class="schedule-day"><h4>'+day+'</h4>'+rows.filter(r=>Number(r.day_of_week)===i).sort((a,b)=>String(a.start_time).localeCompare(String(b.start_time))).map(r=>'<div class="schedule-item"><b>'+esc(r.net_name)+'</b><br>'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+'<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+'<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+(r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+'</div>').join('')||'<p class="net-muted">No nets listed.</p>'+'</div>').join('');
  }
  async function loadSchedules(){
   const client=initScheduleClient();
