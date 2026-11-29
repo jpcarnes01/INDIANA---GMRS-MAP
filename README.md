@@ -18,15 +18,10 @@ FCC ULS records are pipe-delimited and include license header (HD) and entity/ad
 ## Deployment
 GitHub Pages can host this static site. The workflow in `.github/workflows/update-data.yml` refreshes `data/indiana_gmrs.json` weekly.
 
-## Weekly net organizer accounts and permissions
+## Weekly net submissions and verification
 
-Weekly schedules are public to view. Publishing, editing, and deleting require an organizer to sign in using the email magic-link control on the Net Schedules tab. Each new listing is tagged with that signed-in Supabase Auth user ID. Row-level security allows an organizer to update or delete only rows with their own `owner_id`; other users can still view the calendar but cannot change another organizer's listings.
+Weekly schedules are public to view. Anyone can submit a new net or suggest an edit without creating an account or signing in. New listings and proposed edits are stored separately as pending submissions and display **Needs Verification** on the calendar. They do not change the official calendar until the site administrator approves them.
 
-To enable this:
-1. In Supabase, open **Authentication → Providers → Email** and make sure Email sign-in is enabled.
-2. Open **Authentication → URL Configuration** and add `https://jpcarnes01.github.io/INDIANA---GMRS-MAP/` to the allowed redirect URLs.
-3. Open **SQL Editor**, paste and run the complete contents of [`supabase/weekly_nets_owner_security.sql`](supabase/weekly_nets_owner_security.sql).
-4. Visit the Net Schedules tab, enter your email, and click **Email Me a Sign-In Link**. Open the link from the same browser/device.
-5. After signing in, new weekly nets you publish will be editable and deletable only by that account.
+Only the site administrator can verify or reject submissions. The administrator signs in with the email magic-link control in the Net Schedules tab; the admin permission is stored in Supabase `app_metadata` and enforced by Row Level Security. Public visitors cannot insert directly into the published `Weekly_Nets` table, edit verified listings, or approve/reject submissions.
 
-Existing weekly-net rows are intentionally left with a NULL `owner_id`. They remain visible but cannot be edited or deleted by ordinary users because there is no trustworthy record of who originally submitted them. An administrator can assign ownership after verifying the original organizer.
+The submission workflow uses the `weekly_net_submissions` table. Public access is limited to submitting proposals and reading pending submissions needed for calendar status labels. Only the administrator can review all submissions and publish approved additions or edits. Existing verified weekly nets are retained when this workflow is enabled.
