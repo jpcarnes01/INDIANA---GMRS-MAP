@@ -146,6 +146,12 @@ a{color:var(--green-dark)}
  <h2>Indiana GMRS Repeater Directory</h2>
  <p class="net-muted">Browse Indiana repeater listings. Sort by output frequency, county, city, or ZIP code. Tone type and transmit/receive tones are shown separately when the source provides them.</p>
  <div class="net-card">
+  <h3>Help Build the Indiana Repeater Directory</h3>
+  <p class="net-muted">Know of an Indiana GMRS repeater, or have a correction? Submit its details for review. Submissions are not published automatically. The site administrator reviews each submission and manually adds approved listings to the public directory.</p>
+  <div class="net-actions"><a class="net-btn" href="https://github.com/jpcarnes01/INDIANA---GMRS-MAP/issues/new?template=repeater-submission.yml" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Submit a Repeater / Correction</a></div>
+  <p class="net-muted">Submitting through GitHub currently requires a free GitHub account. Please provide accurate frequency and tone information and include a source when possible.</p>
+ </div>
+ <div class="net-card">
   <div class="net-grid">
    <div class="net-field"><label for="repeaterSearch">Search directory</label><input id="repeaterSearch" placeholder="Name, frequency, county, city, ZIP..."></div>
    <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="frequency">Frequency</option><option value="county">County</option><option value="city">City</option><option value="zip">ZIP Code</option></select></div>
@@ -153,7 +159,7 @@ a{color:var(--green-dark)}
   </div>
   <p id="repeaterStatus" class="net-muted" aria-live="polite">Loading repeater directory…</p>
   <div class="net-table-wrap"><table class="net-table"><thead><tr><th>Repeater</th><th>Frequency</th><th>Tone Type</th><th>Transmit Tone</th><th>Receive Tone</th><th>City</th><th>County</th><th>ZIP</th><th>Source</th></tr></thead><tbody id="repeaterRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
-  <p class="net-muted">Directory data will populate after an authorized data feed is configured. Data courtesy and source links will be shown with each listing.</p>
+  <p class="net-muted">Only administrator-approved listings are published here. New submissions and corrections are reviewed before they are added. Data source links are shown when available.</p>
   <p><a href="https://www.repeaterbook.com/gmrs/Display_SS.php?state_id=18" target="_blank" rel="noopener">View Indiana GMRS listings at RepeaterBook</a></p>
  </div>
 </section>
