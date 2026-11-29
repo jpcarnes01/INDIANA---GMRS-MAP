@@ -16,7 +16,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "A-TOWN",
@@ -30,7 +34,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Gaston 675",
@@ -44,7 +52,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "123.0 Hz",
+      "rxTone": "123.0 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "MICHIGANTOWN 625",
@@ -58,7 +70,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "131.8 Hz",
+      "rxTone": "131.8 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "RUSTY 725",
@@ -72,7 +88,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "www.wtplai.com gmrs project",
@@ -86,7 +106,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "100.0 Hz",
+      "rxTone": "100.0 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Bluffton 725 Auxcomm Team",
@@ -100,7 +124,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "203.5 Hz",
+      "rxTone": "203.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Ander700",
@@ -114,7 +142,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "107.2 Hz",
+      "rxTone": "107.2 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "INDY 600",
@@ -128,7 +160,11 @@
       "tone_out_type": "DCS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "DCS",
+      "txTone": "411 DPL",
+      "rxTone": "411 DPL",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "FLOYD'S KNOBS",
@@ -142,7 +178,11 @@
       "tone_out_type": "DCS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "DCS",
+      "txTone": "351 DPL",
+      "rxTone": "351 DPL",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "INDY 600 SOUTH RX",
@@ -156,7 +196,11 @@
       "tone_out_type": "DCS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "DCS",
+      "txTone": "411 DPL",
+      "rxTone": "351 DPL",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "PC - REPEATER",
@@ -170,7 +214,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "131.8 Hz",
+      "rxTone": "131.8 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "NM575",
@@ -184,7 +232,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "136.5 Hz",
+      "rxTone": "136.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "LINTON 625",
@@ -198,7 +250,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "107.2 Hz",
+      "rxTone": "107.2 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "GREENCASTLE 725",
@@ -212,7 +268,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "82.5 Hz",
+      "rxTone": "114.8 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "BROWN COUNTY 700",
@@ -226,7 +286,11 @@
       "tone_out_type": "DCS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "DCS",
+      "txTone": "411 DPL",
+      "rxTone": "411 DPL",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "812 Crossroads repeater",
@@ -240,7 +304,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "151.4 Hz",
+      "rxTone": "151.4 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Shackleford/Indy725",
@@ -254,7 +322,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Osceola 600",
@@ -268,7 +340,11 @@
       "tone_out_type": "DCS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "DCS",
+      "txTone": "343 DPL",
+      "rxTone": "343 DPL",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "WCARG-WCERC 550",
@@ -282,7 +358,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Lapaz700",
@@ -296,7 +376,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "103.5 Hz",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "WRUM326 FAMILY",
@@ -310,7 +394,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "WSFE435",
@@ -324,7 +412,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "82.5 Hz",
+      "rxTone": "82.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "CULVER 725",
@@ -338,7 +430,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "173.8 Hz",
+      "rxTone": "173.8 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "WRMV423",
@@ -352,7 +448,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "136.5 Hz",
+      "rxTone": "136.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "New Paris",
@@ -366,7 +466,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "136.5 Hz",
+      "rxTone": "136.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Tippecanoe 650",
@@ -380,7 +484,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "173.8 Hz",
+      "rxTone": "173.8 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "VALP001",
@@ -394,7 +502,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "141.3 Hz",
+      "rxTone": "141.3 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "C'ville 675",
@@ -408,7 +520,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Evansville 575",
@@ -422,7 +538,11 @@
       "tone_out_type": "No Tone",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "No Tone",
+      "txTone": "No Tone",
+      "rxTone": "No Tone",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Bloomington 550",
@@ -436,7 +556,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "136.5 Hz",
+      "rxTone": "136.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "WRJE654",
@@ -450,7 +574,11 @@
       "tone_out_type": "No Tone",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Mixed",
+      "txTone": "No Tone",
+      "rxTone": "110.9 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "ICE 550 - Open System",
@@ -464,7 +592,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "77.0 Hz",
+      "rxTone": "77.0 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "West Lafayette 650",
@@ -478,7 +610,11 @@
       "tone_out_type": "DCS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "DCS",
+      "txTone": "664 DPL",
+      "rxTone": "664 DPL",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Moses",
@@ -492,7 +628,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "141.3 Hz",
+      "rxTone": "141.3 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "ACARTS 675",
@@ -506,7 +646,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "St. John 575",
@@ -520,7 +664,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "103.5 Hz",
+      "rxTone": "103.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Vincennes OPARS",
@@ -534,7 +682,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "91.5 Hz",
+      "rxTone": "91.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "502 Repeater",
@@ -548,7 +700,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "WRAM564",
@@ -562,7 +718,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "118.8 Hz",
+      "rxTone": "118.8 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Ogden Dunes 1",
@@ -576,7 +736,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "146.2 Hz",
+      "rxTone": "146.2 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "BNV712",
@@ -590,7 +754,11 @@
       "tone_out_type": "No Tone",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "No Tone",
+      "txTone": "No Tone",
+      "rxTone": "No Tone",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Triple R Raceway Road Repeater",
@@ -604,7 +772,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "136.5 Hz",
+      "rxTone": "136.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Oil City 625",
@@ -618,7 +790,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "88.5 Hz",
+      "rxTone": "88.5 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "DREGs 575",
@@ -632,7 +808,11 @@
       "tone_out_type": "DCS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "DCS",
+      "txTone": "043 DPL",
+      "rxTone": "043 DPL",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "ContactX 650",
@@ -646,7 +826,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "107.2 Hz",
+      "rxTone": "107.2 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Flashes 675",
@@ -660,7 +844,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Old school Indy",
@@ -674,7 +862,11 @@
       "tone_out_type": "No Tone",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "No Tone",
+      "txTone": "No Tone",
+      "rxTone": "No Tone",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "Salem Center 700",
@@ -688,7 +880,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "77.0 Hz",
+      "rxTone": "77.0 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "HTN 700",
@@ -702,7 +898,11 @@
       "tone_out_type": "Unlisted",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "Unlisted",
+      "txTone": "Unlisted",
+      "rxTone": "Unlisted",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     },
     {
       "name": "800 repeater plainville",
@@ -716,7 +916,11 @@
       "tone_out_type": "CTCSS",
       "county": "",
       "zip": "",
-      "source_url": "https://mygmrs.com/repeaters"
+      "source_url": "https://mygmrs.com/repeaters",
+      "toneType": "CTCSS",
+      "txTone": "141.3 Hz",
+      "rxTone": "141.3 Hz",
+      "sourceUrl": "https://mygmrs.com/repeaters"
     }
   ]
 }
