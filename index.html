@@ -94,7 +94,9 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 #weeklyScheduleGrid .schedule-item-heading{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:3px!important;min-width:0!important}
 #weeklyScheduleGrid .schedule-item b{display:block!important;min-width:0!important;font-size:clamp(8px,1vw,13px)!important;line-height:1.2!important;overflow-wrap:anywhere!important}
 #weeklyScheduleGrid .schedule-item-actions{display:inline-flex!important;flex:0 0 auto!important;gap:1px!important}
-#weeklyScheduleGrid .schedule-item-actions button{padding:2px 3px!important;font-size:10px!important;line-height:1!important}
+#weeklyScheduleGrid .schedule-item-actions button.schedule-edit-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:21px!important;height:21px!important;padding:0!important;border:1px solid #cfe0d2!important;border-radius:5px!important;background:#f3f8f4!important;color:var(--green-dark)!important;cursor:pointer!important;line-height:1!important}
+#weeklyScheduleGrid .schedule-item-actions button.schedule-edit-icon:hover{background:#e3f1e6!important;border-color:#9fc6a7!important}
+#weeklyScheduleGrid .schedule-item-actions button.schedule-edit-icon svg{width:12px!important;height:12px!important;display:block!important}
 #weeklyScheduleGrid .schedule-item-details{margin-top:3px!important;overflow-wrap:anywhere!important}
 #weeklyScheduleGrid .schedule-empty{margin:3px 0!important;font-size:clamp(7px,.85vw,11px)!important;text-align:center!important}
 @media(max-width:600px){
@@ -105,8 +107,10 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  #weeklyScheduleGrid .schedule-day h4{font-size:clamp(7px,1.9vw,10px)!important;margin-bottom:5px!important}
  #weeklyScheduleGrid .schedule-item{margin:3px 0!important;padding:2px!important;border-left-width:2px!important;font-size:clamp(6px,1.55vw,8px)!important;line-height:1.2!important}
  #weeklyScheduleGrid .schedule-item b{font-size:clamp(7px,1.7vw,9px)!important}
- #weeklyScheduleGrid .schedule-item-heading{display:block!important}
- #weeklyScheduleGrid .schedule-item-actions button{padding:1px 2px!important;font-size:8px!important}
+ #weeklyScheduleGrid .schedule-item-heading{display:flex!important;align-items:flex-start!important;gap:2px!important}
+ #weeklyScheduleGrid .schedule-item-heading>b{flex:1 1 auto!important;min-width:0!important}
+ #weeklyScheduleGrid .schedule-item-actions button.schedule-edit-icon{width:17px!important;height:17px!important;flex:0 0 17px!important}
+ #weeklyScheduleGrid .schedule-item-actions button.schedule-edit-icon svg{width:10px!important;height:10px!important}
  #weeklyScheduleGrid .schedule-empty{font-size:6px!important}
 }
 </style>
@@ -419,7 +423,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
     .sort((a,b)=>String(a.r.start_time).localeCompare(String(b.r.start_time)));
    const entries=dayRows.map(({r,index})=>
     '<div class="schedule-item"><div class="schedule-item-heading"><b>'+esc(r.net_name)+'</b>'+
-    '<span class="schedule-item-actions"><button type="button" data-schedule-edit="'+index+'" title="Suggest an edit" aria-label="Suggest an edit to '+esc(r.net_name)+'">✏️</button></span>'+
+    '<span class="schedule-item-actions"><button class="schedule-edit-icon" type="button" data-schedule-edit="'+index+'" title="Suggest an edit" aria-label="Suggest an edit to '+esc(r.net_name)+'"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11.8 2.2a1.6 1.6 0 0 1 2.2 2.2L6 12.4l-3.2.8.8-3.2z"/><path d="m10.7 3.3 2 2"/></svg></button></span>'+
     '</div><div class="schedule-item-details">'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+
     '<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+
     '<br>'+esc(r.location)+'<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):'')+
