@@ -150,6 +150,22 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 .search-row{align-items:end}
 .toolbar{row-gap:8px}
 </style>
+<style id="sticky-black-navigation">
+/* Keep the five main site tabs visible while scrolling. */
+.net-nav{
+ position:sticky!important;
+ top:0!important;
+ z-index:1000!important;
+ width:100%!important;
+ background:#000!important;
+ border-bottom:1px solid #252525!important;
+ box-shadow:0 3px 10px #0003!important;
+}
+.net-nav button.active{
+ background:#176735!important;
+ border-color:#176735!important;
+}
+</style>
 <div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button><button id="showRepeaters" type="button">Indiana Repeater Directory</button><button id="showSchedules" type="button">Net Schedules</button><button id="showSupport" type="button">Support INgmrsMAP</button></div><section id="mapSection">
 <div class="toolbar">
  <div class="search-row">
