@@ -134,6 +134,11 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 @media print{body.print-net>*:not(#netPrint){display:none!important}#netPrint{display:block!important}}
 #netPrint{display:none}
 </style>
+<style id="search-filter-alignment">
+/* Align the top search controls on their bottom edges and keep a 2-unit gap before filters. */
+.search-row{align-items:end}
+.toolbar{row-gap:8px}
+</style>
 <div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button><button id="showRepeaters" type="button">Indiana Repeater Directory</button><button id="showSchedules" type="button">Net Schedules</button><button id="showSupport" type="button">Support INgmrsMAP</button></div><section id="mapSection">
 <div class="toolbar">
  <div class="search-row">
