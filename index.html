@@ -79,7 +79,29 @@ a{color:var(--green-dark)}
 @media(max-width:900px){
  #weeklyScheduleGrid>.schedule-day{flex:0 0 155px;min-width:155px}
 }
-</style>\n</head><body>
+</style>\n
+<style id="medium-site-layout">
+/* Center the site in a medium-width layout instead of stretching across wide screens. */
+body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #15251a12}
+.brand-banner{min-height:145px;padding:18px 16px 20px}
+.brand-logo{width:min(100%,440px)}
+.net-nav{padding:9px 12px;gap:8px}
+.net-nav button,.net-btn{padding:8px 12px;font-size:14px}
+.toolbar{padding:12px 16px;gap:9px}
+#map{height:56vh;min-height:350px}
+.net-panel{max-width:1040px;padding:18px 14px 32px}
+.net-card{padding:15px}
+#searchResults{margin:12px!important}
+.note{padding:10px 14px}
+@media(max-width:600px){
+ body{box-shadow:none}
+ .brand-banner{min-height:125px;padding:15px 12px}
+ .brand-logo{width:min(100%,360px)}
+ #map{height:55vh;min-height:320px}
+ .net-panel{padding:14px 9px 26px}
+}
+</style>
+</head><body>
 <header class="brand-banner">
  <img class="brand-logo" src="assets/ingmrsmap-logo.png" alt="INgmrsMAP — Indiana GMRS Community Map">
 </header>
