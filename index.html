@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px system-ui,Arial;color:#172033;background:#f4f6fa}header{padding:14px 18px;background:#172b4d;color:white}h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#dbe5f4;font-size:13px}.toolbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px;padding:12px;background:white;box-shadow:0 1px 5px #0002}.toolbar input,.toolbar select{width:100%;padding:10px;border:1px solid #cbd3df;border-radius:7px;font-size:14px}.stats{padding:8px 14px;font-size:13px;color:#42516a}#map{height:67vh;min-height:420px;background:#dbe4eb}.note{padding:12px 16px;font-size:12px;color:#526078;background:#fff;line-height:1.5}.popup b{font-size:15px}.popup{line-height:1.5;min-width:190px}a{color:#145bb8}@media(max-width:600px){#map{height:65vh;min-height:390px}.toolbar{grid-template-columns:1fr 1fr}.toolbar input:first-child{grid-column:1/-1}}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,Arial;color:#172033;background:#f4f6fa}header{padding:14px 18px;background:#172b4d;color:white}h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:#dbe5f4;font-size:13px}.toolbar{display:grid;gap:9px;padding:12px;background:white;box-shadow:0 1px 5px #0002}.search-row,.filter-row{display:grid;gap:9px;align-items:center}.search-row{grid-template-columns:minmax(170px,1fr) minmax(220px,2fr) auto}.filter-row{grid-template-columns:repeat(3,minmax(0,1fr))}.toolbar input,.toolbar select{width:100%;min-width:0;padding:10px;border:1px solid #cbd3df;border-radius:7px;font-size:14px}.search-row button{white-space:nowrap}@media(max-width:600px){.search-row{grid-template-columns:1fr 1fr}.search-row input{grid-column:1}.search-row button{grid-column:2;grid-row:1/3;height:100%}.filter-row{grid-template-columns:1fr 1fr 1fr}}.stats{padding:8px 14px;font-size:13px;color:#42516a}#map{height:67vh;min-height:420px;background:#dbe4eb}.note{padding:12px 16px;font-size:12px;color:#526078;background:#fff;line-height:1.5}.popup b{font-size:15px}.popup{line-height:1.5;min-width:190px}a{color:#145bb8}@media(max-width:600px){#map{height:65vh;min-height:390px}.filter-row{grid-template-columns:1fr 1fr}.filter-row select:last-child{grid-column:1/-1}}
 </style></head><body>
 <header><h1>Indiana GMRS License Map</h1><p>Search FCC GMRS license records across all 92 Indiana counties.</p></header>
 
@@ -29,11 +29,16 @@
 </style>
 <div class="net-nav"><button id="showMap" class="active" type="button">Indiana GMRS Map</button><button id="showNet" type="button">Net Control Logger</button></div><section id="mapSection">
 <div class="toolbar">
-<select id="searchBy" aria-label="Search criteria"><option value="">Select search criteria…</option><option value="call_sign">Call Sign</option><option value="name">Licensee Name</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="city">City</option></select>
-<input id="q" placeholder="Choose search criteria first…" aria-label="Search" disabled>
-<select id="county"><option value="">All counties (optional filter)</option></select>
-<select id="city"><option value="">All cities (optional filter)</option></select>
-<select id="tiles"><option value="street">Street map</option><option value="topo">Topographic</option><option value="sat">Satellite</option></select>
+ <div class="search-row">
+  <select id="searchBy" aria-label="Search criteria"><option value="">Select search criteria…</option><option value="call_sign">Call Sign</option><option value="name">Licensee Name</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="city">City</option></select>
+  <input id="q" placeholder="Choose search criteria first…" aria-label="Search" disabled>
+  <button class="net-btn" id="runSearch" type="button">Search</button>
+ </div>
+ <div class="filter-row">
+  <select id="county"><option value="">All counties (optional filter)</option></select>
+  <select id="city"><option value="">All cities (optional filter)</option></select>
+  <select id="tiles"><option value="street">Street map</option><option value="topo">Topographic</option><option value="sat">Satellite</option></select>
+ </div>
 </div>
 <div class="stats" id="stats">Loading the latest FCC license data…</div><div id="map"></div>
 <div class="net-card" id="searchResults" style="margin:12px;padding:16px;background:#fff;border:1px solid #d7deea;border-radius:10px">
@@ -104,7 +109,8 @@ function popup(r){const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;'
 let filteredRecords=[];
 // Only plot coordinates that fall inside Indiana; bad geocodes (including Atlantic Ocean points) stay out of the map.
 function isIndianaPoint(r){const lat=Number(r.lat),lon=Number(r.lon);return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=37.7&&lat<=41.8&&lon>=-88.1&&lon<=-84.7;}
-function render(){const q=norm(document.getElementById('q').value),criteria=document.getElementById('searchBy').value,co=document.getElementById('county').value,ci=document.getElementById('city').value;cluster.clearLayers();let shown=0;filteredRecords=[];
+let submittedQuery='';
+function render(){const q=norm(submittedQuery),criteria=document.getElementById('searchBy').value,co=document.getElementById('county').value,ci=document.getElementById('city').value;cluster.clearLayers();let shown=0;filteredRecords=[];
 const hasCriteria=Boolean(criteria);
 records.forEach(r=>{if(!hasCriteria)return;if(co&&r.county!==co)return;if(ci&&r.city!==ci)return;const field=norm(r[criteria]);if(q&&!field.includes(q))return;filteredRecords.push(r);if(!isIndianaPoint(r))return;const m=L.marker([+r.lat,+r.lon]).bindPopup(popup(r));cluster.addLayer(m);shown++});
 document.getElementById('stats').textContent=shown.toLocaleString()+' mapped licensees shown · '+filteredRecords.length.toLocaleString()+' matching records · '+records.length.toLocaleString()+' active Indiana GMRS records in data';
@@ -113,8 +119,9 @@ const tbody=document.getElementById('searchResultRows');const count=document.get
 if(tbody){count.textContent=hasCriteria?(filteredRecords.length.toLocaleString()+' matching license records'):'Select a search criterion above to display matching records.';download.disabled=!hasCriteria||!filteredRecords.length;tbody.innerHTML=!hasCriteria?'<tr><td colspan="6">No results shown. Select a search criterion above to begin.</td></tr>':filteredRecords.length?filteredRecords.map(r=>'<tr><td><b>'+escHtml(r.call_sign)+'</b></td><td>'+escHtml(r.name)+'</td><td>'+escHtml(r.city)+'</td><td>'+escHtml(r.county)+'</td><td>'+escHtml(r.zip)+'</td><td><a target="_blank" rel="noopener" href="https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey='+encodeURIComponent(r.usid||'')+'">FCC record</a></td></tr>').join(''):'<tr><td colspan="6">No matching records.</td></tr>';}
 }
 fetch('data/indiana_gmrs.json').then(r=>{if(!r.ok)throw Error('Data file not published yet');return r.json()}).then(data=>{records=data.records||[];window.records=records;const counties=[...new Set(records.map(r=>r.county).filter(Boolean))].sort(),cities=[...new Set(records.map(r=>r.city).filter(Boolean))].sort();for(const [id,items] of [['county',counties],['city',cities]]){const el=document.getElementById(id);items.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}render();if(records.length){const pts=records.filter(isIndianaPoint).map(r=>[+r.lat,+r.lon]);if(pts.length)map.fitBounds(pts,{padding:[20,20],maxZoom:10})}}).catch(e=>{document.getElementById('stats').textContent='The map is ready, but the first FCC data build has not completed yet.';console.error(e)});
-document.getElementById('searchBy').addEventListener('change',e=>{const input=document.getElementById('q');input.disabled=!e.target.value;input.placeholder=e.target.value?'Enter '+e.target.options[e.target.selectedIndex].text+'…':'Choose search criteria first…';input.value='';render()});
-['q','county','city'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',render));
+document.getElementById('searchBy').addEventListener('change',e=>{const input=document.getElementById('q');input.disabled=!e.target.value;input.placeholder=e.target.value?'Enter '+e.target.options[e.target.selectedIndex].text+'…':'Choose search criteria first…';input.value='';submittedQuery='';});
+document.getElementById('runSearch').addEventListener('click',()=>{if(!document.getElementById('searchBy').value){document.getElementById('stats').textContent='Please select a search criterion first.';return;}submittedQuery=document.getElementById('q').value;render();});
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('runSearch').click();}});
 document.getElementById('downloadSearchResults').addEventListener('click',()=>{if(!filteredRecords.length)return;const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Call Sign','Licensee Name','City','County','ZIP','FCC License Key'],...filteredRecords.map(r=>[r.call_sign,r.name,r.city,r.county,r.zip,r.usid])];const csv=rows.map(row=>row.map(cell).join(',')).join('\\r\\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='indiana-gmrs-search-results.csv';a.click();URL.revokeObjectURL(url)});
 
 </script><script>
