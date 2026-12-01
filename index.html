@@ -370,16 +370,31 @@ let filteredRecords=[];
 // Only plot coordinates that fall inside Indiana; bad geocodes (including Atlantic Ocean points) stay out of the map.
 function isIndianaPoint(r){const lat=Number(r.lat),lon=Number(r.lon);return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=37.7&&lat<=41.8&&lon>=-88.1&&lon<=-84.7;}
 let submittedQuery='';
-function render(){const q=norm(submittedQuery),criteria=document.getElementById('searchBy').value,co=document.getElementById('county').value,ci=document.getElementById('city').value;cluster.clearLayers();let shown=0;filteredRecords=[];
-const hasCriteria=Boolean(criteria);
-records.forEach(r=>{if(!hasCriteria)return;if(co&&r.county!==co)return;if(ci&&r.city!==ci)return;const field=norm(r[criteria]);if(q&&!field.includes(q))return;filteredRecords.push(r);if(!isIndianaPoint(r))return;const m=L.marker([+r.lat,+r.lon]).bindPopup(popup(r));cluster.addLayer(m);shown++});
-document.getElementById('stats').textContent=shown.toLocaleString()+' mapped licensees shown · '+filteredRecords.length.toLocaleString()+' matching records · '+records.length.toLocaleString()+' active Indiana GMRS records in data';
-const escHtml=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const tbody=document.getElementById('searchResultRows');const count=document.getElementById('resultCount');const download=document.getElementById('downloadSearchResults');
-if(tbody){count.textContent=hasCriteria?(filteredRecords.length.toLocaleString()+' matching license records'):'Select a search criterion above to display matching records.';download.disabled=!hasCriteria||!filteredRecords.length;tbody.innerHTML=!hasCriteria?'<tr><td colspan="6">No results shown. Select a search criterion above to begin.</td></tr>':filteredRecords.length?filteredRecords.map(r=>'<tr><td><b>'+escHtml(r.call_sign)+'</b></td><td>'+escHtml(r.name)+'</td><td>'+escHtml(r.city)+'</td><td>'+escHtml(r.county)+'</td><td>'+escHtml(r.zip)+'</td><td><a target="_blank" rel="noopener" href="https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey='+encodeURIComponent(r.usid||'')+'">FCC record</a></td></tr>').join(''):'<tr><td colspan="6">No matching records.</td></tr>';}
+function render(){
+ const q=norm(submittedQuery),criteria=document.getElementById('searchBy').value,co=document.getElementById('county').value,ci=document.getElementById('city').value;
+ const hasCriteria=Boolean(criteria),hasAnyFilter=hasCriteria||Boolean(co)||Boolean(ci);
+ cluster.clearLayers();let shown=0;filteredRecords=[];
+ records.forEach(r=>{
+  if(co&&r.county!==co)return;
+  if(ci&&r.city!==ci)return;
+  if(hasCriteria&&q&&!norm(r[criteria]).includes(q))return;
+  filteredRecords.push(r);
+  if(!isIndianaPoint(r))return;
+  const m=L.marker([+r.lat,+r.lon]).bindPopup(popup(r));cluster.addLayer(m);shown++;
+ });
+ document.getElementById('stats').textContent=shown.toLocaleString()+' mapped licensees shown · '+filteredRecords.length.toLocaleString()+' matching records · '+records.length.toLocaleString()+' active Indiana GMRS records in data';
+ const escHtml=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const tbody=document.getElementById('searchResultRows'),count=document.getElementById('resultCount'),download=document.getElementById('downloadSearchResults');
+ if(tbody){
+  count.textContent=hasAnyFilter?(filteredRecords.length.toLocaleString()+' matching license records'):'All licensees are shown on the map. Use search or filters to list matching records.';
+  download.disabled=!hasAnyFilter||!filteredRecords.length;
+  tbody.innerHTML=!hasAnyFilter?'<tr><td colspan="6">All map pins are displayed. Select a search criterion or choose a county/city filter to list matching records.</td></tr>':filteredRecords.length?filteredRecords.map(r=>'<tr><td><b>'+escHtml(r.call_sign)+'</b></td><td>'+escHtml(r.name)+'</td><td>'+escHtml(r.city)+'</td><td>'+escHtml(r.county)+'</td><td>'+escHtml(r.zip)+'</td><td><a target="_blank" rel="noopener" href="https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey='+encodeURIComponent(r.usid||'')+'">FCC record</a></td></tr>').join(''):'<tr><td colspan="6">No matching records.</td></tr>';
+ }
 }
 fetch('data/indiana_gmrs.json').then(r=>{if(!r.ok)throw Error('Data file not published yet');return r.json()}).then(data=>{records=data.records||[];window.records=records;const counties=[...new Set(records.map(r=>r.county).filter(Boolean))].sort(),cities=[...new Set(records.map(r=>r.city).filter(Boolean))].sort();for(const [id,items] of [['county',counties],['city',cities]]){const el=document.getElementById(id);items.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}render();if(records.length){const pts=records.filter(isIndianaPoint).map(r=>[+r.lat,+r.lon]);if(pts.length)map.fitBounds(pts,{padding:[20,20],maxZoom:10})}}).catch(e=>{document.getElementById('stats').textContent='The map is ready, but the first FCC data build has not completed yet.';console.error(e)});
-document.getElementById('searchBy').addEventListener('change',e=>{const input=document.getElementById('q'),searchButton=document.getElementById('runSearch'),hasCriteria=!!e.target.value;input.disabled=!hasCriteria;searchButton.disabled=!hasCriteria;input.placeholder=hasCriteria?'Enter '+e.target.options[e.target.selectedIndex].text+'…':'Choose search criteria first…';input.value='';submittedQuery='';});
+document.getElementById('searchBy').addEventListener('change',e=>{const input=document.getElementById('q'),searchButton=document.getElementById('runSearch'),hasCriteria=!!e.target.value;input.disabled=!hasCriteria;searchButton.disabled=!hasCriteria;input.placeholder=hasCriteria?'Enter '+e.target.options[e.target.selectedIndex].text+'…':'Choose search criteria first…';input.value='';submittedQuery='';render();});
+document.getElementById('county').addEventListener('change',render);
+document.getElementById('city').addEventListener('change',render);
 document.getElementById('runSearch').addEventListener('click',()=>{if(!document.getElementById('searchBy').value){document.getElementById('stats').textContent='Please select a search criterion first.';return;}submittedQuery=document.getElementById('q').value;render();});
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('runSearch').click();}});
 document.getElementById('downloadSearchResults').addEventListener('click',()=>{if(!filteredRecords.length)return;const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Call Sign','Licensee Name','City','County','ZIP','FCC License Key'],...filteredRecords.map(r=>[r.call_sign,r.name,r.city,r.county,r.zip,r.usid])];const csv=rows.map(row=>row.map(cell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='indiana-gmrs-search-results.csv';a.click();URL.revokeObjectURL(url)});
