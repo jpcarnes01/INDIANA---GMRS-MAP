@@ -401,8 +401,9 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  // Move the existing map controls, map, stats and source note into the map tab.
  const header=document.querySelector('header');
  const toolbar=document.querySelector('.toolbar'), stats=document.querySelector('.stats'), map=document.getElementById('map'), note=document.querySelector('.note');
+ const csvDownload=document.getElementById('downloadSearchResults')?.parentElement;
  const searchResults=document.getElementById('searchResults');
- [toolbar,stats,map,searchResults,note].forEach(el=>{if(el)mapSection.appendChild(el)});
+ [toolbar,stats,map,csvDownload,searchResults,note].forEach(el=>{if(el)mapSection.appendChild(el)});
  const scheduleSection=$('scheduleSection'),supportSection=$('supportSection');
  function activateTab(tab){
   mapSection.classList.toggle('hidden',tab!=='showMap');
