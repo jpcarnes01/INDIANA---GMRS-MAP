@@ -255,18 +255,12 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  <h2>Indiana GMRS Repeater Directory</h2>
  <p class="net-muted">Find Indiana GMRS repeaters, view frequencies and tones, or submit a repeater for review.</p>
  <div class="net-card">
-  <h3>Help Build the Indiana Repeater Directory</h3>
-  <p class="net-muted">Know of an Indiana GMRS repeater, or have a correction? Submit its details for review. Submissions are not published automatically. The site administrator reviews each submission and manually adds approved listings to the public directory.</p>
-  <div class="net-actions"><a class="net-btn" href="https://github.com/jpcarnes01/INDIANA---GMRS-MAP/issues/new?template=repeater-submission.yml" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Submit a Repeater / Correction</a></div>
-  <p class="net-muted">Submitting through GitHub currently requires a free GitHub account. Please provide accurate frequency and tone information and include a source when possible.</p>
- </div>
- <div class="net-card">
   <div class="net-grid">
    <div class="net-field"><label for="repeaterSearch">Search directory</label><input id="repeaterSearch" placeholder="Name, frequency, county, city, ZIP..."></div>
    <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="name">Repeater</option><option value="frequency">Frequency</option><option value="toneType">Tone Type</option><option value="txTone">Transmit Tone</option><option value="rxTone">Receive Tone</option><option value="city">City</option><option value="county">County</option><option value="zip">ZIP Code</option></select></div>
    <div class="net-field"><label for="repeaterDirection">Order</label><select id="repeaterDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
   </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="net-btn" id="addRepeaterBtn" type="button">＋ Add a Repeater</button><button class="net-btn secondary" id="editRepeaterBtn" type="button">Suggest an Edit</button></div>
+  <p class="net-muted">No account is needed. Additions and suggested edits are sent directly to the site administrator and appear in the directory only after verification.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="net-btn" id="addRepeaterBtn" type="button">＋ Add a Repeater</button><button class="net-btn secondary" id="editRepeaterBtn" type="button">Suggest an Edit</button></div>
   <div id="repeaterFormWrap" class="net-card" hidden>
    <h3 id="repeaterFormTitle">Submit a Repeater</h3>
    <p class="net-muted">Submissions and suggested corrections are reviewed by an administrator before appearing in the public directory.</p>
@@ -289,7 +283,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
   <div class="net-table-wrap"><table class="net-table"><thead><tr><th><button type="button" class="repeater-sort-header" data-sort="name">Repeater</button></th><th><button type="button" class="repeater-sort-header" data-sort="frequency">Frequency</button></th><th><button type="button" class="repeater-sort-header" data-sort="toneType">Tone Type</button></th><th><button type="button" class="repeater-sort-header" data-sort="txTone">Transmit Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="rxTone">Receive Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="access_type">Access</button></th><th><button type="button" class="repeater-sort-header" data-sort="city">City</button></th><th><button type="button" class="repeater-sort-header" data-sort="county">County</button></th><th><button type="button" class="repeater-sort-header" data-sort="zip">ZIP</button></th></tr></thead><tbody id="repeaterRows"><tr><td colspan="9">Loading…</td></tr></tbody></table></div>
   <div class="net-actions" style="margin-top:14px"><button class="net-btn secondary" id="downloadRepeaterCsv" type="button">Download Repeater CSV</button></div>
   <p class="net-muted">New repeater listings and corrections are reviewed before publication. Please provide accurate, verifiable information.</p>
-  <div id="repeaterAdminPanel" class="net-card" hidden><h3>Administrator · Repeater Submission Review</h3><p class="net-muted">Review pending community submissions. Approving marks a submission approved; the verified listing must still be added to the published directory data.</p><div class="net-actions"><button class="net-btn secondary" id="refreshRepeaterReviews" type="button">Refresh Review Queue</button></div><p id="repeaterReviewStatus" class="net-status" aria-live="polite"></p><div id="repeaterReviewQueue"></div></div>
+  <div id="repeaterAdminPanel" class="net-card" hidden><h3>Administrator · Repeater Submission Review</h3><p class="net-muted">Review pending community submissions. Approving a verified addition or correction updates the public repeater directory automatically.</p><div class="net-actions"><button class="net-btn secondary" id="refreshRepeaterReviews" type="button">Refresh Review Queue</button></div><p id="repeaterReviewStatus" class="net-status" aria-live="polite"></p><div id="repeaterReviewQueue"></div></div>
  </div>
 </section>
 
@@ -449,7 +443,31 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(netPanel){netPanel.hidden=!isRepeaterAdmin();if(isRepeaterAdmin())loadWeeklyNetReviewQueue()}
  }
  async function loadRepeaterReviewQueue(){if(!isRepeaterAdmin())return;const client=initScheduleClient();if(!client)return;$('repeaterReviewStatus').textContent='Loading pending submissions…';const {data,error}=await client.from('repeater_submissions').select('*').eq('status','pending').order('submitted_at',{ascending:true});if(error){$('repeaterReviewStatus').textContent='Could not load review queue: '+error.message;return}const items=data||[];$('repeaterReviewStatus').textContent=items.length+' pending submission(s).';$('repeaterReviewQueue').innerHTML=items.length?items.map(item=>{const p=item.payload||{};return '<div class="net-announcement"><div><b>'+esc(p.name||item.target_name||'Unnamed repeater')+'</b><br>'+esc(p.frequency||'')+' · '+esc(p.city||'')+' · '+esc(p.county||'')+'<br>Access: '+esc(p.access_type||'Unknown')+' · Tones: '+esc(p.tone_in||'—')+' / '+esc(p.tone_out||'—')+'<br>Submitted by: '+esc(p.submitter_callsign||'Not provided')+' · '+esc(item.submitted_at||'Date unavailable')+'</div><span><button class="net-btn" data-review-id="'+esc(item.id)+'" data-review-status="approved" type="button">Approve</button> <button class="net-btn danger" data-review-id="'+esc(item.id)+'" data-review-status="rejected" type="button">Reject</button></span></div>'}).join(''):'<p class="net-muted">No pending submissions.</p>';$('repeaterReviewQueue').querySelectorAll('[data-review-id]').forEach(btn=>btn.onclick=()=>reviewRepeaterSubmission(btn.dataset.reviewId,btn.dataset.reviewStatus))}
- async function reviewRepeaterSubmission(id,status){if(!isRepeaterAdmin())return;const client=initScheduleClient();if(!client)return;const {data,error}=await client.from('repeater_submissions').update({status,reviewed_at:new Date().toISOString(),reviewer_id:scheduleUser.id}).eq('id',id).eq('status','pending').select('id');if(error){$('repeaterReviewStatus').textContent='Could not update submission: '+error.message;return}if(!data||!data.length){$('repeaterReviewStatus').textContent='No change was made. Refresh the queue and try again.';return}$('repeaterReviewStatus').textContent='Submission marked '+status+'. '+(status==='approved'?'Add the verified record to the directory data before it appears publicly.':'');await loadRepeaterReviewQueue()}
+ async function reviewRepeaterSubmission(id,status){
+  if(!isRepeaterAdmin())return;
+  const client=initScheduleClient();if(!client)return;
+  const {data:item,error:readError}=await client.from('repeater_submissions').select('*').eq('id',id).eq('status','pending').maybeSingle();
+  if(readError||!item){$('repeaterReviewStatus').textContent='Could not load that pending submission. Refresh the queue.';return}
+  if(status==='approved'){
+   const p=item.payload||{};
+   const toneType=v=>/hz/i.test(String(v||''))?'CTCSS':/dpl|dcs/i.test(String(v||''))?'DCS':'Unlisted';
+   const fields={name:String(p.name||'').trim(),city:String(p.city||'').trim(),state:'IN',frequency:String(p.frequency||'').trim(),access_type:String(p.access_type||'Unknown'),tone_in:String(p.tone_in||'Unlisted'),tone_out:String(p.tone_out||'Unlisted'),tone_in_type:toneType(p.tone_in),tone_out_type:toneType(p.tone_out),county:String(p.county||''),zip:String(p.zip||''),source_url:String(p.source_url||'')};
+   if(!fields.name||!fields.city||!fields.frequency){$('repeaterReviewStatus').textContent='This submission is missing a repeater name, frequency, or city. Reject it or request corrected details.';return}
+   if(item.submission_type==='add'){
+    const {error}=await client.from('repeaters').insert(fields);
+    if(error){$('repeaterReviewStatus').textContent='Could not publish verified repeater: '+error.message;return}
+   }else{
+    let update=client.from('repeaters').update({...fields,updated_at:new Date().toISOString()});
+    if(item.target_repeater_id)update=update.eq('id',item.target_repeater_id);else update=update.eq('name',item.target_name||'');
+    const {data:updated,error}=await update.select('id');
+    if(error||!updated||!updated.length){$('repeaterReviewStatus').textContent='Could not apply the verified edit: '+(error?.message||'The original repeater could not be found.');return}
+   }
+  }
+  const {data:changed,error}=await client.from('repeater_submissions').update({status,reviewed_at:new Date().toISOString(),reviewer_id:scheduleUser.id}).eq('id',id).eq('status','pending').select('id');
+  if(error||!changed||!changed.length){$('repeaterReviewStatus').textContent='The directory action was processed, but the review status did not update. Refresh and check the queue.';return}
+  $('repeaterReviewStatus').textContent=status==='approved'?'Verified submission approved and the public directory updated.':'Submission rejected. The public directory was not changed.';
+  await Promise.all([loadRepeaterReviewQueue(),loadRepeaterDirectory()]);
+ }
  $('refreshRepeaterReviews').onclick=loadRepeaterReviewQueue;
  async function initializeScheduleAuth(){
   const client=initScheduleClient();if(!client)return;
@@ -643,21 +661,25 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  });
  async function loadRepeaterDirectory(){
   if(repeaterLoaded)return;repeaterLoaded=true;
-  try{const res=await fetch('data/indiana_repeaters.json?v=20261128-county-zip',{cache:'no-store'});if(!res.ok)throw Error('Directory data unavailable');const data=await res.json();repeaterData=Array.isArray(data.repeaters)?data.repeaters:[];window.repeaterUpdated=data.updated||'date not provided';renderRepeaters()}
-  catch(e){$('repeaterStatus').textContent='Could not load repeater data. The screenshot-based repeater directory could not be loaded. Please try again later.';$('repeaterRows').innerHTML='<tr><td colspan="9">No directory data available.</td></tr>'}
+  const client=initScheduleClient();
+  if(!client){$('repeaterStatus').textContent='Directory database is not configured.';return}
+  const {data,error}=await client.from('repeaters').select('*').order('name',{ascending:true});
+  if(error){repeaterLoaded=false;$('repeaterStatus').textContent='Could not load repeater directory: '+error.message;$('repeaterRows').innerHTML='<tr><td colspan="9">No directory data available.</td></tr>';return}
+  repeaterData=(data||[]).map(r=>({...r,toneType:r.tone_in_type===r.tone_out_type?(r.tone_in_type||'Unlisted'):(String(r.tone_in_type||'Unlisted')+'/'+String(r.tone_out_type||'Unlisted')),txTone:r.tone_out||'Unlisted',rxTone:r.tone_in||'Unlisted',sourceUrl:r.source_url||''}));
+  window.repeaterUpdated=new Date().toLocaleDateString();renderRepeaters();
  }
  let repeaterAction='add';
  function openRepeaterForm(action){
   repeaterAction=action;$('repeaterFormWrap').hidden=false;
   $('repeaterTargetWrap').hidden=action!=='edit';
   $('repeaterFormTitle').textContent=action==='edit'?'Suggest a Repeater Edit':'Submit a New Repeater';
-  $('repeaterTarget').innerHTML=repeaterData.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+' — '+esc(r.city)+' ('+esc(r.frequency)+')</option>').join('');
+  $('repeaterTarget').innerHTML=repeaterData.map(r=>'<option value="'+r.id+'">'+esc(r.name)+' — '+esc(r.city)+' ('+esc(r.frequency)+')</option>').join('');
   ['repName','repFrequency','repCity','repCounty','repZip','repToneIn','repToneOut','repCallsign','repSource'].forEach(id=>$(id).value='');
   $('repAccess').value='Open System';$('repeaterFormStatus').textContent='';
   if(action==='edit'&&repeaterData.length)fillRepeaterEdit();
  }
  function fillRepeaterEdit(){
-  const r=repeaterData[Number($('repeaterTarget').value)]||{};
+  const r=repeaterData.find(x=>String(x.id)===String($('repeaterTarget').value))||{};
   $('repName').value=r.name||'';$('repFrequency').value=r.frequency||'';
   $('repCity').value=r.city||'';$('repCounty').value=r.county||'';$('repZip').value=r.zip||'';
   $('repToneIn').value=r.tone_in||r.rxTone||'';$('repToneOut').value=r.tone_out||r.txTone||'';
@@ -672,10 +694,10 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(!name||!frequency||!city){$('repeaterFormStatus').textContent='Please enter a repeater name, frequency, and city.';return}
   const client=initScheduleClient();
   if(!client){$('repeaterFormStatus').textContent='Submission service is not configured.';return}
-  const target=repeaterAction==='edit'?repeaterData[Number($('repeaterTarget').value)]:null;
+  const target=repeaterAction==='edit'?repeaterData.find(r=>String(r.id)===String($('repeaterTarget').value)):null;
   const payload={name,frequency,city,state:'IN',county:$('repCounty').value.trim(),zip:$('repZip').value.trim(),access_type:$('repAccess').value,tone_in:$('repToneIn').value.trim(),tone_out:$('repToneOut').value.trim(),submitter_callsign:$('repCallsign').value.trim(),source_url:$('repSource').value.trim()};
   $('submitRepeater').disabled=true;$('repeaterFormStatus').textContent='Sending…';
-  const {error}=await client.from('repeater_submissions').insert({submission_type:repeaterAction,target_name:target?.name||null,payload,status:'pending'});
+  const {error}=await client.from('repeater_submissions').insert({submission_type:repeaterAction,target_name:target?.name||null,target_repeater_id:target?.id||null,payload,status:'pending'});
   $('submitRepeater').disabled=false;
   if(error){$('repeaterFormStatus').textContent='Could not submit: '+error.message;return}
   $('repeaterFormStatus').textContent='Thanks! Your submission is pending administrator review.';
