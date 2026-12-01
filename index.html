@@ -155,6 +155,11 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 @media print{body.print-net>*:not(#netPrint){display:none!important}#netPrint{display:block!important}}
 #netPrint{display:none}
 </style>
+<style id="repeater-edit-button-color">
+/* Match the repeater edit suggestion button to the site green action buttons. */
+#editRepeaterBtn{background:var(--green)!important;border:1px solid var(--green)!important;color:#fff!important}
+#editRepeaterBtn:hover{background:var(--green-dark)!important;border-color:var(--green-dark)!important}
+</style>
 <style id="search-filter-alignment">
 /* Align the top search controls on their bottom edges and keep a 2-unit gap before filters. */
 .search-row{align-items:end}
