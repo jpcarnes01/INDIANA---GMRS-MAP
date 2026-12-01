@@ -574,6 +574,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   const isSimplex=$('schedType').value==='Simplex';
   ['schedOffsetDirectionWrap','schedOffsetAmountWrap','schedToneTypeWrap','schedToneWrap'].forEach(id=>{ $(id).hidden=isSimplex; });
   if(isSimplex){$('schedOffsetDirection').value='';$('schedOffsetAmount').value='';$('schedTone').value='';$('schedToneType').value='No tone';}
+  else if($('schedToneType').value==='No tone'){$('schedToneType').value='CTCSS'}
  }
  updateScheduleTypeFields();
  $('toggleScheduleForm').onclick=()=>{
@@ -594,7 +595,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   const {error}=await client.from('weekly_net_submissions').insert({submission_type:'add',target_net_id:null,payload:row,status:'pending'});
   $('publishSchedule').disabled=false;
   if(error){scheduleStatus('Submission failed: '+error.message,true);return}
-  $('schedName').value='';$('schedTime').value='';$('schedFrequency').value='';$('schedLocation').value='';$('schedTone').value='';$('schedContact').value='';$('schedOffsetDirection').value='';$('schedOffsetAmount').value='';
+  $('schedName').value='';$('schedTime').value='';$('schedFrequency').value='';$('schedLocation').value='';$('schedTone').value='';$('schedContact').value='';$('schedOffsetDirection').value='';$('schedOffsetAmount').value='';$('schedType').value='Repeater';$('schedToneType').value='CTCSS';updateScheduleTypeFields();
   $('scheduleFormWrap').hidden=true;$('toggleScheduleForm').setAttribute('aria-expanded','false');$('toggleScheduleForm').textContent='＋ Add a Weekly Net';
   scheduleStatus('Thank you! Your weekly net is now listed as Needs Verification until the administrator approves it.');await loadSchedules();
  };
