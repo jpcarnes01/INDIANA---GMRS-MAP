@@ -466,6 +466,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   const {data:changed,error}=await client.from('repeater_submissions').update({status,reviewed_at:new Date().toISOString(),reviewer_id:scheduleUser.id}).eq('id',id).eq('status','pending').select('id');
   if(error||!changed||!changed.length){$('repeaterReviewStatus').textContent='The directory action was processed, but the review status did not update. Refresh and check the queue.';return}
   $('repeaterReviewStatus').textContent=status==='approved'?'Verified submission approved and the public directory updated.':'Submission rejected. The public directory was not changed.';
+  repeaterLoaded=false;
   await Promise.all([loadRepeaterReviewQueue(),loadRepeaterDirectory()]);
  }
  $('refreshRepeaterReviews').onclick=loadRepeaterReviewQueue;
