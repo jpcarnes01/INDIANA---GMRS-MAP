@@ -129,6 +129,10 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
     gtag('config', 'G-4DHE3E879V');
+    // Interaction analytics: record categories and event counts, never search terms or personal details.
+    window.trackIngmrsEvent = function(eventName, parameters) {
+      if (typeof window.gtag === 'function') window.gtag('event', eventName, parameters || {});
+    };
   </script>
 
 </head><body>
@@ -387,9 +391,9 @@ function render(){
 }
 fetch('data/indiana_gmrs.json').then(r=>{if(!r.ok)throw Error('Data file not published yet');return r.json()}).then(data=>{records=data.records||[];window.records=records;const counties=[...new Set(records.map(r=>r.county).filter(Boolean))].sort(),cities=[...new Set(records.map(r=>r.city).filter(Boolean))].sort();for(const [id,items] of [['county',counties],['city',cities]]){const el=document.getElementById(id);items.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)})}render();if(records.length){const pts=records.filter(isIndianaPoint).map(r=>[+r.lat,+r.lon]);if(pts.length)map.fitBounds(pts,{padding:[20,20],maxZoom:10})}}).catch(e=>{document.getElementById('stats').textContent='The map is ready, but the first FCC data build has not completed yet.';console.error(e)});
 document.getElementById('searchBy').addEventListener('change',e=>{const input=document.getElementById('q'),searchButton=document.getElementById('runSearch'),hasCriteria=!!e.target.value;input.disabled=!hasCriteria;searchButton.disabled=!hasCriteria;input.placeholder=hasCriteria?'Enter '+e.target.options[e.target.selectedIndex].text+'…':'Choose search criteria first…';input.value='';submittedQuery='';render();});
-document.getElementById('county').addEventListener('change',render);
-document.getElementById('city').addEventListener('change',render);
-document.getElementById('runSearch').addEventListener('click',()=>{if(!document.getElementById('searchBy').value){document.getElementById('stats').textContent='Please select a search criterion first.';return;}submittedQuery=document.getElementById('q').value;render();});
+document.getElementById('county').addEventListener('change',e=>{render();if(e.target.value&&window.trackIngmrsEvent)window.trackIngmrsEvent('map_filter_used',{filter_type:'county'});});
+document.getElementById('city').addEventListener('change',e=>{render();if(e.target.value&&window.trackIngmrsEvent)window.trackIngmrsEvent('map_filter_used',{filter_type:'city'});});
+document.getElementById('runSearch').addEventListener('click',()=>{if(!document.getElementById('searchBy').value){document.getElementById('stats').textContent='Please select a search criterion first.';return;}submittedQuery=document.getElementById('q').value;render();if(window.trackIngmrsEvent)window.trackIngmrsEvent('map_search',{search_field:document.getElementById('searchBy').value||'unknown'});});
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('runSearch').click();}});
 document.getElementById('downloadSearchResults').addEventListener('click',()=>{if(!filteredRecords.length)return;const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Call Sign','Licensee Name','City','County','ZIP','FCC License Key'],...filteredRecords.map(r=>[r.call_sign,r.name,r.city,r.county,r.zip,r.usid])];const csv=rows.map(row=>row.map(cell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='indiana-gmrs-search-results.csv';a.click();URL.revokeObjectURL(url)});
 
@@ -410,6 +414,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   scheduleSection.classList.toggle('active',tab==='showSchedules');
   supportSection.classList.toggle('active',tab==='showSupport');
   ['showMap','showNet','showRepeaters','showSchedules','showSupport'].forEach(id=>$(id).classList.toggle('active',id===tab));
+  if(window.trackIngmrsEvent)window.trackIngmrsEvent('tab_click',{tab_name:({showMap:'IN GMRS Map',showNet:'Net Logger',showRepeaters:'IN Repeaters',showSchedules:'Net Schedule',showSupport:'Support INgmrsMAP'})[tab]||tab});
   if(tab==='showMap')setTimeout(()=>map.invalidateSize(),50);
   if(tab==='showRepeaters')loadRepeaterDirectory();
   if(tab==='showSchedules'){initializeScheduleAuth();loadSchedules()}
@@ -537,6 +542,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   const {error}=await client.from('weekly_net_submissions').insert({submission_type:'edit',target_net_id:net.id,payload:changes,status:'pending'});
   if(error){scheduleStatus('Could not submit suggested edit: '+error.message,true);return}
   scheduleStatus('Thanks! Your suggested edit is marked Needs Verification. The current listing remains unchanged until approved.');
+  if(window.trackIngmrsEvent)window.trackIngmrsEvent('weekly_net_submission',{submission_type:'edit'});
   await loadSchedules();
  }
  async function loadWeeklyNetReviewQueue(){
@@ -636,7 +642,8 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(error){scheduleStatus('Submission failed: '+error.message,true);return}
   $('schedName').value='';$('schedTime').value='';$('schedFrequency').value='';$('schedLocation').value='';$('schedTone').value='';$('schedContact').value='';$('schedOffsetDirection').value='';$('schedOffsetAmount').value='';$('schedType').value='Repeater';$('schedToneType').value='CTCSS';updateScheduleTypeFields();
   $('scheduleFormWrap').hidden=true;$('toggleScheduleForm').setAttribute('aria-expanded','false');$('toggleScheduleForm').textContent='＋ Add a Weekly Net';
-  scheduleStatus('Thank you! Your weekly net is now listed as Needs Verification until the administrator approves it.');await loadSchedules();
+  scheduleStatus('Thank you! Your weekly net is now listed as Needs Verification until the administrator approves it.');
+  if(window.trackIngmrsEvent)window.trackIngmrsEvent('weekly_net_submission',{submission_type:'add'});await loadSchedules();
  };
 
  let active=null, foundRecord=null, finishedReport=null;
@@ -703,7 +710,16 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   $('repeaterFormStatus').textContent='Thanks! Your submission is pending administrator review.';
   $('repeaterFormWrap').hidden=true;
  };
- ['repeaterSearch','repeaterSort','repeaterDirection'].forEach(id=>$(id).addEventListener(id==='repeaterSearch'?'input':'change',renderRepeaters));
+ let repeaterSearchTimer=null,lastTrackedRepeaterQuery='';
+ $('repeaterSearch').addEventListener('input',()=>{
+  renderRepeaters();clearTimeout(repeaterSearchTimer);
+  repeaterSearchTimer=setTimeout(()=>{
+   const query=$('repeaterSearch').value.trim();
+   if(query&&query!==lastTrackedRepeaterQuery){lastTrackedRepeaterQuery=query;if(window.trackIngmrsEvent)window.trackIngmrsEvent('repeater_directory_search');}
+   if(!query)lastTrackedRepeaterQuery='';
+  },900);
+ });
+ ['repeaterSort','repeaterDirection'].forEach(id=>$(id).addEventListener('change',renderRepeaters));
  document.querySelectorAll('.repeater-sort-header').forEach(btn=>btn.addEventListener('click',()=>{const key=btn.dataset.sort;if($('repeaterSort').value===key){$('repeaterDirection').value=$('repeaterDirection').value==='asc'?'desc':'asc'}else{$('repeaterSort').value=key;$('repeaterDirection').value='asc'}renderRepeaters()}));
  const storageKey='indianaGmrsPrivateNetLogsV1';
  const draftKey='indianaGmrsActiveNetDraftV1';
@@ -743,13 +759,14 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(!title||!controller){status('Enter a repeater/net title and net control call sign to start.',true);return}
   if(active)return;
   active={title,frequency:$('netFrequency').value.trim(),tone:$('netTone').value.trim(),date:$('netDate').value,time:$('netTime').value,controller,name:$('netControllerName').value.trim(),checkins:[],announcements:[],startedAt:new Date().toISOString()};
+  if(window.trackIngmrsEvent)window.trackIngmrsEvent('net_logger_started');
   activeButtons(true);persistDraft();status('Active net: '+title+' · Controller '+controller);renderRoster();renderAnnouncements();
  };
  $('addAnnouncement').onclick=()=>{if(!active){status('Start a net before adding announcements.',true);return}const a=$('announcementText').value.trim();if(!a)return;active.announcements.push(a);$('announcementText').value='';renderAnnouncements()};
  function reportHtml(net){return '<h1>'+esc(net.title)+'</h1><p><b>Frequency:</b> '+esc(net.frequency||'—')+' &nbsp; <b>PL Tone:</b> '+esc(net.tone||'—')+'</p><p><b>Date:</b> '+esc(net.date||'—')+' &nbsp; <b>Start:</b> '+esc(net.time||'—')+'</p><p><b>Net Control:</b> '+esc(net.controller)+' '+esc(net.name)+'</p><h2>Check-ins ('+net.checkins.length+')</h2><table class="net-table"><thead><tr><th>#</th><th>Time</th><th>Call Sign</th><th>Name</th><th>City</th><th>County</th></tr></thead><tbody>'+net.checkins.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.time)+'</td><td>'+esc(r.call)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.city)+'</td><td>'+esc(r.county)+'</td></tr>').join('')+'</tbody></table><h2>Announcements</h2><ol>'+net.announcements.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ol>'}
  $('finishNet').onclick=()=>{
   if(!active)return;if(!confirm('Finish this net and save it in this browser?'))return;
-  active.finishedAt=new Date().toISOString();const all=saved();all.unshift(active);persist(all);finishedReport=active;active=null;persistDraft();activeButtons(false);status('Net finished and saved on this device.');$('downloadCsv').disabled=false;$('printNet').disabled=false;renderRoster();renderSaved();
+  active.finishedAt=new Date().toISOString();if(window.trackIngmrsEvent)window.trackIngmrsEvent('net_logger_finished');const all=saved();all.unshift(active);persist(all);finishedReport=active;active=null;persistDraft();activeButtons(false);status('Net finished and saved on this device.');$('downloadCsv').disabled=false;$('printNet').disabled=false;renderRoster();renderSaved();
  };
  function renderSaved(){const all=saved();$('savedNets').innerHTML=all.length?all.map((n,i)=>'<div class="net-announcement"><span><b>'+esc(n.title)+'</b> · '+esc(n.date)+' · '+n.checkins.length+' check-ins</span><span><button class="net-btn secondary" data-report="'+i+'">View / Export</button> <button class="net-btn danger" data-delete-net="'+i+'">Delete from This Device</button></span></div>').join(''):'No saved nets on this device.';$('savedNets').querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{finishedReport=all[+b.dataset.report];$('downloadCsv').disabled=false;$('printNet').disabled=false;$('netPrint').innerHTML=reportHtml(finishedReport);$('netPrint').style.display='block';status('Showing saved net report: '+finishedReport.title)});$('savedNets').querySelectorAll('[data-delete-net]').forEach(b=>b.onclick=()=>{const i=+b.dataset.deleteNet,n=all[i];if(!confirm('Permanently delete the saved net log for '+n.title+' from this device? This cannot be undone.'))return;const updated=saved();updated.splice(i,1);persist(updated);if(finishedReport===n){finishedReport=null;$('downloadCsv').disabled=true;$('printNet').disabled=true;$('netPrint').innerHTML=''}renderSaved();status('Deleted saved net log from this device: '+n.title)})}
  function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
