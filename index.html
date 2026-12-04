@@ -135,6 +135,39 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
     };
   </script>
 
+
+<style id="weekly-calendar-responsive-agenda">
+/* Desktop remains a seven-day grid; phones use a readable vertical agenda. */
+#weeklyScheduleGrid .schedule-day{min-width:0}
+#weeklyScheduleGrid .schedule-item{padding:0!important;overflow:hidden!important;overflow-wrap:normal!important;word-break:normal!important}
+#weeklyScheduleGrid .schedule-item-summary{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;padding:11px 12px!important;border:0!important;border-radius:inherit!important;background:#fff!important;color:var(--ink)!important;text-align:left!important;font:inherit!important;cursor:pointer!important}
+#weeklyScheduleGrid .schedule-item-name{min-width:0!important;font-size:14px!important;font-weight:700!important;line-height:1.3!important;overflow-wrap:break-word!important;word-break:normal!important}
+#weeklyScheduleGrid .schedule-item-frequency,#weeklyScheduleGrid .schedule-item-time{white-space:nowrap!important;font-size:13px!important;color:#35443a!important;font-weight:600!important}
+#weeklyScheduleGrid .schedule-expand-indicator{font-size:16px!important;color:var(--green-dark)!important}
+#weeklyScheduleGrid .schedule-item-details{padding:0 12px 11px!important;font-size:12px!important;line-height:1.55!important;color:#526158!important}
+#weeklyScheduleGrid .schedule-item-details[hidden]{display:none!important}
+#weeklyScheduleGrid .schedule-item-actions{display:flex!important;justify-content:flex-end!important;margin-top:6px!important}
+#weeklyScheduleGrid .schedule-verification{color:#946200!important;font-weight:700!important}
+#weeklyScheduleGrid .schedule-item-pending{border-left-color:#d69b21!important}
+#weeklyScheduleGrid .schedule-item-summary:focus-visible{outline:2px solid var(--green)!important;outline-offset:-2px!important}
+@media(max-width:600px){
+ #scheduleSection.net-panel{padding:14px 10px 28px!important}
+ #scheduleSection>.net-card{padding:12px!important}
+ #weeklyScheduleGrid.schedule-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ #weeklyScheduleGrid>.schedule-day{padding:10px!important;border-radius:10px!important}
+ #weeklyScheduleGrid .schedule-day h4{text-align:left!important;font-size:15px!important;margin:0 0 8px!important;padding:0 2px!important}
+ #weeklyScheduleGrid .schedule-item{margin:7px 0!important;border-left-width:4px!important;border-radius:9px!important}
+ #weeklyScheduleGrid .schedule-item-summary{grid-template-columns:minmax(0,1fr) auto auto auto!important;gap:8px!important;padding:12px!important}
+ #weeklyScheduleGrid .schedule-item-name{font-size:14px!important}
+ #weeklyScheduleGrid .schedule-item-frequency,#weeklyScheduleGrid .schedule-item-time{font-size:12px!important}
+ #weeklyScheduleGrid .schedule-item-details{padding:0 12px 12px!important;font-size:13px!important}
+ #weeklyScheduleGrid .schedule-empty{text-align:left!important;font-size:12px!important;padding:3px 2px!important}
+}
+@media(max-width:360px){
+ #weeklyScheduleGrid .schedule-item-summary{grid-template-columns:minmax(0,1fr) auto auto!important;gap:7px!important}
+ #weeklyScheduleGrid .schedule-expand-indicator{display:none!important}
+}
+</style>
 </head><body>
 <header class="brand-banner">
  <canvas id="radioWaveSaver" aria-hidden="true"></canvas>
@@ -498,27 +531,39 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  function drawSchedules(rows,pending){
   const grid=$('weeklyScheduleGrid');
   const pendingEdits=new Set(pending.filter(x=>x.submission_type==='edit').map(x=>String(x.target_net_id)));
+  const frequencyOnly=value=>String(value||'').replace(/\\s*\\([^)]*\\)/g,'').trim();
+  const renderCard=(r,index,isPending=false)=>{
+   const p=r||{};
+   const name=esc(p.net_name||'Community net submission');
+   const time=esc(String(p.start_time||'').slice(0,5));
+   const frequency=esc(frequencyOnly(p.frequency_mhz));
+   const details=[
+    p.net_type==='Simplex'?'Simplex net':'Repeater net',
+    p.location||'',
+    p.net_type==='Simplex'?'':(String(p.tone_type||'Unknown')+(p.tone_value?' · '+p.tone_value:'')),
+    p.organizer_callsign?'Hosted by: '+p.organizer_callsign:'',
+    isPending?'Needs Verification':(pendingEdits.has(String(p.id))?'Edit Needs Verification':'')
+   ].filter(Boolean);
+   const editButton=!isPending?'<button class="schedule-edit-icon" type="button" data-schedule-edit="'+index+'" title="Suggest an edit" aria-label="Suggest an edit to '+name+'"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11.8 2.2a1.6 1.6 0 0 1 2.2 2.2L6 12.4l-3.2.8.8-3.2z"/><path d="m10.7 3.3 2 2"/></svg></button>':'';
+   return '<article class="schedule-item'+(isPending?' schedule-item-pending':'')+'"><button class="schedule-item-summary" type="button" aria-expanded="false"><span class="schedule-item-name">'+name+'</span><span class="schedule-item-frequency">'+frequency+'</span><span class="schedule-item-time">'+time+'</span><span class="schedule-expand-indicator" aria-hidden="true">＋</span></button><div class="schedule-item-details" hidden>'+details.map((d,i)=>'<div'+(d==='Needs Verification'||d==='Edit Needs Verification'?' class="schedule-verification"':'')+'>'+esc(d)+'</div>').join('')+'<div class="schedule-item-actions">'+editButton+'</div></div></article>';
+  };
   grid.innerHTML=weekdays.map((day,i)=>{
    const dayRows=rows.map((r,index)=>({r,index}))
     .filter(x=>Number(x.r.day_of_week)===i)
     .sort((a,b)=>String(a.r.start_time).localeCompare(String(b.r.start_time)));
-   const entries=dayRows.map(({r,index})=>
-    '<div class="schedule-item"><div class="schedule-item-heading"><b>'+esc(r.net_name)+'</b>'+
-    '<span class="schedule-item-actions"><button class="schedule-edit-icon" type="button" data-schedule-edit="'+index+'" title="Suggest an edit" aria-label="Suggest an edit to '+esc(r.net_name)+'"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11.8 2.2a1.6 1.6 0 0 1 2.2 2.2L6 12.4l-3.2.8.8-3.2z"/><path d="m10.7 3.3 2 2"/></svg></button></span>'+
-    '</div><div class="schedule-item-details">'+esc(r.net_type||'Repeater')+' net · '+esc(String(r.start_time||'').slice(0,5))+
-    '<br>'+esc(/MHz/i.test(String(r.frequency_mhz||''))?r.frequency_mhz:String(r.frequency_mhz||'')+' MHz')+
-    '<br>'+esc(r.location)+(r.net_type==='Simplex'?'': '<br>'+esc(r.tone_type||'Unknown')+(r.tone_value?' · '+esc(r.tone_value):''))+
-    (r.organizer_callsign?'<br>Hosted by: '+esc(r.organizer_callsign):'')+
-    (pendingEdits.has(String(r.id))?'<br><b style="color:#9a6700;background:#fff4d6;padding:2px 5px;border-radius:4px">Edit Needs Verification</b>':'')+'</div></div>'
-   ).join('');
-   const pendingAdds=pending.filter(x=>x.submission_type==='add'&&Number(x.payload?.day_of_week)===i).map(x=>{
-    const p=x.payload||{};
-    return '<div class="schedule-item" style="border-left-color:#d69b21;background:#fffaf0"><div class="schedule-item-heading"><b>'+esc(p.net_name||'Community net submission')+'</b></div><div class="schedule-item-details"><b style="color:#9a6700">Needs Verification</b><br>'+esc(p.net_type||'Repeater')+' net · '+esc(String(p.start_time||'').slice(0,5))+'<br>'+esc(p.frequency_mhz||'')+'<br>'+esc(p.location||'')+'</div></div>';
-   }).join('');
+   const entries=dayRows.map(({r,index})=>renderCard(r,index)).join('');
+   const pendingAdds=pending.filter(x=>x.submission_type==='add'&&Number(x.payload?.day_of_week)===i).map(x=>renderCard(x.payload||{},-1,true)).join('');
    return '<section class="schedule-day"><h4>'+day+'</h4><div class="schedule-day-items">'+
-    (entries+pendingAdds||'<p class="net-muted schedule-empty">No nets</p>')+'</div></section>';
+    (entries+pendingAdds||'<p class="net-muted schedule-empty">No nets scheduled</p>')+'</div></section>';
   }).join('');
-  grid.querySelectorAll('[data-schedule-edit]').forEach(btn=>btn.onclick=()=>editWeeklyNet(rows[Number(btn.dataset.scheduleEdit)]));
+  grid.querySelectorAll('.schedule-item-summary').forEach(btn=>btn.onclick=()=>{
+   const card=btn.closest('.schedule-item'),details=card.querySelector('.schedule-item-details'),expanded=btn.getAttribute('aria-expanded')==='true';
+   btn.setAttribute('aria-expanded',String(!expanded));details.hidden=expanded;
+   const indicator=btn.querySelector('.schedule-expand-indicator');if(indicator)indicator.textContent=expanded?'＋':'−';
+  });
+  grid.querySelectorAll('[data-schedule-edit]').forEach(btn=>btn.onclick=event=>{
+   event.stopPropagation();editWeeklyNet(rows[Number(btn.dataset.scheduleEdit)]);
+  });
  }
  async function editWeeklyNet(net){
   if(!net||net.id===undefined||net.id===null){scheduleStatus('This calendar entry cannot be edited.',true);return}
