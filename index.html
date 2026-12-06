@@ -329,7 +329,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  <div class="net-card">
   <div class="net-grid">
    <div class="net-field"><label for="repeaterSearch">Search directory</label><input id="repeaterSearch" placeholder="Name, frequency, county, city, ZIP..."></div>
-   <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="name">Repeater</option><option value="frequency">Frequency</option><option value="toneType">Tone Type</option><option value="txTone">Transmit Tone</option><option value="rxTone">Receive Tone</option><option value="city">City</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="antenna_height">Antenna Height</option><option value="owner_callsign">Owner Call Sign</option></select></div>
+   <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="name">Repeater</option><option value="frequency">Frequency</option><option value="txToneType">TX Tone Type</option><option value="txTone">TX Tone</option><option value="rxToneType">RX Tone Type</option><option value="rxTone">RX Tone</option><option value="city">City</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="antenna_height">Antenna Height</option><option value="owner_callsign">Owner Call Sign</option></select></div>
    <div class="net-field"><label for="repeaterDirection">Order</label><select id="repeaterDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
   </div>
   <p class="net-muted">No account is needed. Additions and suggested edits are sent directly to the site administrator and appear in the directory only after verification.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="net-btn" id="addRepeaterBtn" type="button">＋ Add a Repeater</button><button class="net-btn secondary" id="editRepeaterBtn" type="button">Suggest an Edit</button></div>
@@ -754,6 +754,12 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   window.repeaterUpdated=new Date().toLocaleDateString();renderRepeaters();
  }
  let repeaterAction='add';
+ function syncRepeaterToneField(typeId,valueId){
+  const noTone=$(typeId).value==='None';
+  $(valueId).disabled=noTone;
+  if(noTone)$(valueId).value='';
+ }
+ [['repToneOutType','repToneOut'],['repToneInType','repToneIn']].forEach(([typeId,valueId])=>$(typeId).addEventListener('change',()=>syncRepeaterToneField(typeId,valueId)));
  function openRepeaterForm(action){
   repeaterAction=action;$('repeaterFormWrap').hidden=false;
   $('repeaterTargetWrap').hidden=action!=='edit';
@@ -761,8 +767,10 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   $('repeaterTarget').innerHTML=repeaterData.map(r=>'<option value="'+r.id+'">'+esc(r.name)+' — '+esc(r.city)+' ('+esc(r.frequency)+')</option>').join('');
   ['repName','repFrequency','repCity','repCounty','repZip','repToneIn','repToneOut','repCallsign','repSource'].forEach(id=>$(id).value='');
   $('repToneInType').value='Unknown';$('repToneOutType').value='Unknown';
+  $('repToneIn').disabled=false;$('repToneOut').disabled=false;
   $('repAccess').value='Open System';$('repeaterFormStatus').textContent='';
   if(action==='edit'&&repeaterData.length)fillRepeaterEdit();
+  syncRepeaterToneField('repToneInType','repToneIn');syncRepeaterToneField('repToneOutType','repToneOut');
  }
  function fillRepeaterEdit(){
   const r=repeaterData.find(x=>String(x.id)===String($('repeaterTarget').value))||{};
@@ -770,6 +778,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   $('repCity').value=r.city||'';$('repCounty').value=r.county||'';$('repZip').value=r.zip||'';
   $('repToneIn').value=r.tone_in||r.rxTone||'';$('repToneOut').value=r.tone_out||r.txTone||'';
   $('repToneInType').value=r.tone_in_type||'Unknown';$('repToneOutType').value=r.tone_out_type||'Unknown';
+  syncRepeaterToneField('repToneInType','repToneIn');syncRepeaterToneField('repToneOutType','repToneOut');
   $('repAccess').value=r.access_type||'Unknown';$('repSource').value=r.source_url||r.sourceUrl||'';
  }
  $('addRepeaterBtn').onclick=()=>openRepeaterForm('add');
