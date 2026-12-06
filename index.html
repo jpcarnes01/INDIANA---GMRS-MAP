@@ -329,7 +329,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  <div class="net-card">
   <div class="net-grid">
    <div class="net-field"><label for="repeaterSearch">Search directory</label><input id="repeaterSearch" placeholder="Name, frequency, county, city, ZIP..."></div>
-   <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="name">Repeater</option><option value="frequency">Frequency</option><option value="txToneType">TX Tone Type</option><option value="txTone">TX Tone</option><option value="rxToneType">RX Tone Type</option><option value="rxTone">RX Tone</option><option value="city">City</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="antenna_height">Antenna Height</option><option value="owner_callsign">Owner Call Sign</option></select></div>
+   <div class="net-field"><label for="repeaterSort">Sort by</label><select id="repeaterSort"><option value="name">Repeater</option><option value="frequency">Frequency</option><option value="toneType">Tone Type</option><option value="txTone">TX Tone</option><option value="rxTone">RX Tone</option><option value="city">City</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="antenna_height">Antenna Height</option><option value="owner_callsign">Owner Call Sign</option></select></div>
    <div class="net-field"><label for="repeaterDirection">Order</label><select id="repeaterDirection"><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
   </div>
   <p class="net-muted">No account is needed. Additions and suggested edits are sent directly to the site administrator and appear in the directory only after verification.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="net-btn" id="addRepeaterBtn" type="button">＋ Add a Repeater</button><button class="net-btn secondary" id="editRepeaterBtn" type="button">Suggest an Edit</button></div>
@@ -341,10 +341,9 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
     <div class="net-field"><label for="repName">Repeater name</label><input id="repName" maxlength="120" required></div>
     <div class="net-field"><label for="repFrequency">Frequency</label><input id="repFrequency" maxlength="30" placeholder="462.650 MHz" required></div>
     <div class="net-field"><label for="repAccess">Access type</label><select id="repAccess"><option>Open System</option><option>Permission Required</option><option>Members Only (Free)</option><option>Members Only (Paid)</option><option>Unknown</option></select></div>
-    <div class="net-field"><label for="repToneOutType">TX Tone Type / Transmit</label><select id="repToneOutType"><option value="Unknown">Unknown / Not Listed</option><option value="CTCSS">CTCSS (PL)</option><option value="DCS">DCS (DPL)</option><option value="None">None</option></select></div>
-    <div class="net-field"><label for="repToneOut">TX Tone / Transmit Value</label><input id="repToneOut" maxlength="30" placeholder="141.3 Hz or 023"></div>
-    <div class="net-field"><label for="repToneInType">RX Tone Type / Receive</label><select id="repToneInType"><option value="Unknown">Unknown / Not Listed</option><option value="CTCSS">CTCSS (PL)</option><option value="DCS">DCS (DPL)</option><option value="None">None</option></select></div>
-    <div class="net-field"><label for="repToneIn">RX Tone / Receive Value</label><input id="repToneIn" maxlength="30" placeholder="141.3 Hz or 023"></div>
+    <div class="net-field"><label for="repToneType">Tone Type</label><select id="repToneType"><option value="Unknown">Unknown / Not Listed</option><option value="CTCSS">CTCSS (PL)</option><option value="DCS">DCS (DPL)</option><option value="None">None</option></select></div>
+    <div class="net-field"><label for="repToneOut">TX Tone / Transmit</label><select id="repToneOut"><option value="">Select a tone</option></select></div>
+    <div class="net-field"><label for="repToneIn">RX Tone / Receive</label><select id="repToneIn"><option value="">Select a tone</option></select></div>
     <div class="net-field"><label for="repCity">City</label><input id="repCity" maxlength="80" required></div>
     <div class="net-field"><label for="repCounty">County</label><input id="repCounty" maxlength="80"></div>
     <div class="net-field"><label for="repZip">ZIP Code</label><input id="repZip" maxlength="10" inputmode="numeric"></div>
@@ -354,7 +353,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
    <div class="net-actions"><button class="net-btn" id="submitRepeater" type="button">Send for Review</button><button class="net-btn secondary" id="cancelRepeater" type="button">Cancel</button><span id="repeaterFormStatus" class="net-status" aria-live="polite"></span></div>
   </div>
   <p id="repeaterStatus" class="net-muted" aria-live="polite">Loading repeater directory…</p>
-  <div class="net-table-wrap"><table class="net-table"><thead><tr><th><button type="button" class="repeater-sort-header" data-sort="name">Repeater</button></th><th><button type="button" class="repeater-sort-header" data-sort="frequency">Frequency</button></th><th><button type="button" class="repeater-sort-header" data-sort="txToneType">TX Tone Type</button></th><th><button type="button" class="repeater-sort-header" data-sort="txTone">TX Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="rxToneType">RX Tone Type</button></th><th><button type="button" class="repeater-sort-header" data-sort="rxTone">RX Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="access_type">Access</button></th><th><button type="button" class="repeater-sort-header" data-sort="city">City</button></th><th><button type="button" class="repeater-sort-header" data-sort="county">County</button></th><th><button type="button" class="repeater-sort-header" data-sort="zip">ZIP</button></th><th><button type="button" class="repeater-sort-header" data-sort="antenna_height">Antenna Height</button></th><th><button type="button" class="repeater-sort-header" data-sort="owner_callsign">Owner / Call Sign</button></th></tr></thead><tbody id="repeaterRows"><tr><td colspan="12">Loading…</td></tr></tbody></table></div>
+  <div class="net-table-wrap"><table class="net-table"><thead><tr><th><button type="button" class="repeater-sort-header" data-sort="name">Repeater</button></th><th><button type="button" class="repeater-sort-header" data-sort="frequency">Frequency</button></th><th><button type="button" class="repeater-sort-header" data-sort="toneType">Tone Type</button></th><th><button type="button" class="repeater-sort-header" data-sort="txTone">TX Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="rxTone">RX Tone</button></th><th><button type="button" class="repeater-sort-header" data-sort="access_type">Access</button></th><th><button type="button" class="repeater-sort-header" data-sort="city">City</button></th><th><button type="button" class="repeater-sort-header" data-sort="county">County</button></th><th><button type="button" class="repeater-sort-header" data-sort="zip">ZIP</button></th><th><button type="button" class="repeater-sort-header" data-sort="antenna_height">Antenna Height</button></th><th><button type="button" class="repeater-sort-header" data-sort="owner_callsign">Owner / Call Sign</button></th></tr></thead><tbody id="repeaterRows"><tr><td colspan="12">Loading…</td></tr></tbody></table></div>
   <div class="net-actions" style="margin-top:14px"><button class="net-btn secondary" id="downloadRepeaterCsv" type="button">Download Repeater CSV</button></div>
   <p class="net-muted">New repeater listings and corrections are reviewed before publication. Please provide accurate, verifiable information.</p>
   <div id="repeaterAdminPanel" class="net-card" hidden><h3>Administrator · Repeater Submission Review</h3><p class="net-muted">Review pending community submissions. Approving a verified addition or correction updates the public repeater directory automatically.</p><div class="net-actions"><button class="net-btn secondary" id="refreshRepeaterReviews" type="button">Refresh Review Queue</button></div><p id="repeaterReviewStatus" class="net-status" aria-live="polite"></p><div id="repeaterReviewQueue"></div></div>
@@ -515,7 +514,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(panel){panel.hidden=!isRepeaterAdmin();if(isRepeaterAdmin())loadRepeaterReviewQueue()}
   if(netPanel){netPanel.hidden=!isRepeaterAdmin();if(isRepeaterAdmin())loadWeeklyNetReviewQueue()}
  }
- async function loadRepeaterReviewQueue(){if(!isRepeaterAdmin())return;const client=initScheduleClient();if(!client)return;$('repeaterReviewStatus').textContent='Loading pending submissions…';const {data,error}=await client.from('repeater_submissions').select('*').eq('status','pending').order('submitted_at',{ascending:true});if(error){$('repeaterReviewStatus').textContent='Could not load review queue: '+error.message;return}const items=data||[];$('repeaterReviewStatus').textContent=items.length+' pending submission(s).';$('repeaterReviewQueue').innerHTML=items.length?items.map(item=>{const p=item.payload||{};return '<div class="net-announcement"><div><b>'+esc(p.name||item.target_name||'Unnamed repeater')+'</b><br>'+esc(p.frequency||'')+' · '+esc(p.city||'')+' · '+esc(p.county||'')+'<br>Access: '+esc(p.access_type||'Unknown')+'<br>TX: '+esc(p.tone_out_type||'Unknown')+' '+esc(p.tone_out||'—')+' · RX: '+esc(p.tone_in_type||'Unknown')+' '+esc(p.tone_in||'—')+'<br>Submitted by: '+esc(p.submitter_callsign||'Not provided')+' · '+esc(item.submitted_at||'Date unavailable')+'</div><span><button class="net-btn" data-review-id="'+esc(item.id)+'" data-review-status="approved" type="button">Approve</button> <button class="net-btn danger" data-review-id="'+esc(item.id)+'" data-review-status="rejected" type="button">Reject</button></span></div>'}).join(''):'<p class="net-muted">No pending submissions.</p>';$('repeaterReviewQueue').querySelectorAll('[data-review-id]').forEach(btn=>btn.onclick=()=>reviewRepeaterSubmission(btn.dataset.reviewId,btn.dataset.reviewStatus))}
+ async function loadRepeaterReviewQueue(){if(!isRepeaterAdmin())return;const client=initScheduleClient();if(!client)return;$('repeaterReviewStatus').textContent='Loading pending submissions…';const {data,error}=await client.from('repeater_submissions').select('*').eq('status','pending').order('submitted_at',{ascending:true});if(error){$('repeaterReviewStatus').textContent='Could not load review queue: '+error.message;return}const items=data||[];$('repeaterReviewStatus').textContent=items.length+' pending submission(s).';$('repeaterReviewQueue').innerHTML=items.length?items.map(item=>{const p=item.payload||{},toneType=p.tone_type||p.tone_out_type||p.tone_in_type||'Unknown';return '<div class="net-announcement"><div><b>'+esc(p.name||item.target_name||'Unnamed repeater')+'</b><br>'+esc(p.frequency||'')+' · '+esc(p.city||'')+' · '+esc(p.county||'')+'<br>Access: '+esc(p.access_type||'Unknown')+'<br>Tone Type: '+esc(toneType)+' · TX: '+esc(p.tone_out||'—')+' · RX: '+esc(p.tone_in||'—')+'<br>Submitted by: '+esc(p.submitter_callsign||'Not provided')+' · '+esc(item.submitted_at||'Date unavailable')+'</div><span><button class="net-btn" data-review-id="'+esc(item.id)+'" data-review-status="approved" type="button">Approve</button> <button class="net-btn danger" data-review-id="'+esc(item.id)+'" data-review-status="rejected" type="button">Reject</button></span></div>'}).join(''):'<p class="net-muted">No pending submissions.</p>';$('repeaterReviewQueue').querySelectorAll('[data-review-id]').forEach(btn=>btn.onclick=()=>reviewRepeaterSubmission(btn.dataset.reviewId,btn.dataset.reviewStatus))}
  async function reviewRepeaterSubmission(id,status){
   if(!isRepeaterAdmin())return;
   const client=initScheduleClient();if(!client)return;
@@ -523,8 +522,10 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(readError||!item){$('repeaterReviewStatus').textContent='Could not load that pending submission. Refresh the queue.';return}
   if(status==='approved'){
    const p=item.payload||{};
-   const inferToneType=(type,value)=>type||(/hz/i.test(String(value||''))?'CTCSS':/dpl|dcs/i.test(String(value||''))?'DCS':'Unknown');
-   const fields={name:String(p.name||'').trim(),city:String(p.city||'').trim(),state:'IN',frequency:String(p.frequency||'').trim(),access_type:String(p.access_type||'Unknown'),tone_in:String(p.tone_in_type==='None'?'None':(p.tone_in||'Unlisted')),tone_out:String(p.tone_out_type==='None'?'None':(p.tone_out||'Unlisted')),tone_in_type:inferToneType(p.tone_in_type,p.tone_in),tone_out_type:inferToneType(p.tone_out_type,p.tone_out),county:String(p.county||''),zip:String(p.zip||''),source_url:String(p.source_url||'')};
+   const inferToneType=(type,value)=>type&&type!=='Unknown'?type:(/hz/i.test(String(value||''))?'CTCSS':/dpl|dcs/i.test(String(value||''))?'DCS':'Unknown');
+   const toneType=inferToneType(p.tone_type||p.tone_out_type||p.tone_in_type,p.tone_out||p.tone_in);
+   const toneIn=String(p.tone_in||'').trim(),toneOut=String(p.tone_out||'').trim();
+   const fields={name:String(p.name||'').trim(),city:String(p.city||'').trim(),state:'IN',frequency:String(p.frequency||'').trim(),access_type:String(p.access_type||'Unknown'),tone_in:toneType==='None'?'None':(toneIn||'Unlisted'),tone_out:toneType==='None'?'None':(toneOut||'Unlisted'),tone_in_type:toneType,tone_out_type:toneType,county:String(p.county||''),zip:String(p.zip||''),source_url:String(p.source_url||'')};
    if(!fields.name||!fields.city||!fields.frequency){$('repeaterReviewStatus').textContent='This submission is missing a repeater name, frequency, or city. Reject it or request corrected details.';return}
    if(item.submission_type==='add'){
     const {error}=await client.from('repeaters').insert(fields);
@@ -726,20 +727,20 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
 
  let active=null, foundRecord=null, finishedReport=null;
  let repeaterData=[], repeaterLoaded=false;
- const repeaterSortLabels={name:"Repeater",frequency:"Frequency",txToneType:"TX Tone Type",txTone:"TX Tone",rxToneType:"RX Tone Type",rxTone:"RX Tone",access_type:"Access",city:"City",county:"County",zip:"ZIP",antenna_height:"Antenna Height",owner_callsign:"Owner / Call Sign"};
+ const repeaterSortLabels={name:"Repeater",frequency:"Frequency",toneType:"Tone Type",txTone:"TX Tone",rxTone:"RX Tone",access_type:"Access",city:"City",county:"County",zip:"ZIP",antenna_height:"Antenna Height",owner_callsign:"Owner / Call Sign"};
  function renderRepeaters(){
   const q=($('repeaterSearch').value||'').trim().toLowerCase(),key=$('repeaterSort').value,dir=$('repeaterDirection').value;
   const rows=repeaterData.filter(r=>Object.values(r).join(' ').toLowerCase().includes(q));
   rows.sort((a,b)=>{let x=key==='name'?(a.name||a.callsign||''):key==='sourceUrl'?(a.sourceUrl||a.source||''):(a[key]??''),y=key==='name'?(b.name||b.callsign||''):key==='sourceUrl'?(b.sourceUrl||b.source||''):(b[key]??'');if(key==='frequency'){x=parseFloat(x)||0;y=parseFloat(y)||0;return (x-y)*(dir==='asc'?1:-1)}return String(x).localeCompare(String(y),undefined,{numeric:true,sensitivity:'base'})*(dir==='asc'?1:-1)});
   document.querySelectorAll('.repeater-sort-header').forEach(btn=>{const active=btn.dataset.sort===key;btn.setAttribute('aria-sort',active?(dir==='asc'?'ascending':'descending'):'none');btn.textContent=(repeaterSortLabels[btn.dataset.sort]||btn.textContent)+(active?(dir==='asc'?' ▲':' ▼'):'')});
-  $('repeaterRows').innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.name||r.callsign||'—')+'</b></td><td>'+esc(r.frequency||'—')+'</td><td>'+esc(r.txToneType||'Unknown')+'</td><td>'+esc(r.txTone||'—')+'</td><td>'+esc(r.rxToneType||'Unknown')+'</td><td>'+esc(r.rxTone||'—')+'</td><td>'+esc(r.access_type||'Unknown')+'</td><td>'+esc(r.city||'—')+'</td><td>'+esc(r.county||'—')+'</td><td>'+esc(r.zip||'—')+'</td><td>'+esc(r.antenna_height||'—')+'</td><td>'+esc([r.owner_callsign,r.owner_name].filter(Boolean).join(' ')||'—')+'</td></tr>').join(''):'<tr><td colspan="12">'+(repeaterData.length?'No matching repeaters.':'No repeater records are loaded yet. An authorized source feed must be configured first.')+'</td></tr>';
+  $('repeaterRows').innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.name||r.callsign||'—')+'</b></td><td>'+esc(r.frequency||'—')+'</td><td>'+esc(r.toneType||'Unknown')+'</td><td>'+esc(r.txTone||'—')+'</td><td>'+esc(r.rxTone||'—')+'</td><td>'+esc(r.access_type||'Unknown')+'</td><td>'+esc(r.city||'—')+'</td><td>'+esc(r.county||'—')+'</td><td>'+esc(r.zip||'—')+'</td><td>'+esc(r.antenna_height||'—')+'</td><td>'+esc([r.owner_callsign,r.owner_name].filter(Boolean).join(' ')||'—')+'</td></tr>').join(''):'<tr><td colspan="11">'+(repeaterData.length?'No matching repeaters.':'No repeater records are loaded yet. An authorized source feed must be configured first.')+'</td></tr>';
   $('repeaterStatus').textContent=rows.length+' repeater listing(s)'+(repeaterData.length?' · Updated '+(window.repeaterUpdated||'date not provided'):' · Awaiting authorized data feed');
  }
  $('downloadRepeaterCsv').addEventListener('click',()=>{
   if(!repeaterData.length){$('repeaterStatus').textContent='No repeater records are available to download.';return}
-  const headers=['Repeater','Frequency','TX Tone Type','TX Tone','RX Tone Type','RX Tone','Access Type','City','County','ZIP','Antenna Height','Owner Call Sign','Owner Name','Source'];
+  const headers=['Repeater','Frequency','Tone Type','TX Tone','RX Tone','Access Type','City','County','ZIP','Antenna Height','Owner Call Sign','Owner Name','Source'];
   const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const lines=[headers,...repeaterData.map(r=>[r.name||r.callsign,r.frequency,r.txToneType,r.txTone,r.rxToneType,r.rxTone,r.access_type,r.city,r.county,r.zip,r.antenna_height,r.owner_callsign,r.owner_name,r.source_url||r.sourceUrl||''])];
+  const lines=[headers,...repeaterData.map(r=>[r.name||r.callsign,r.frequency,r.toneType,r.txTone,r.rxTone,r.access_type,r.city,r.county,r.zip,r.antenna_height,r.owner_callsign,r.owner_name,r.source_url||r.sourceUrl||''])];
   const csv='\uFEFF'+lines.map(row=>row.map(cell).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='indiana-gmrs-repeaters.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
@@ -750,35 +751,53 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(!client){$('repeaterStatus').textContent='Directory database is not configured.';return}
   const {data,error}=await client.from('repeaters').select('*').order('name',{ascending:true});
   if(error){repeaterLoaded=false;$('repeaterStatus').textContent='Could not load repeater directory: '+error.message;$('repeaterRows').innerHTML='<tr><td colspan="12">No directory data available.</td></tr>';return}
-  repeaterData=(data||[]).map(r=>({...r,txToneType:r.tone_out_type||'Unknown',rxToneType:r.tone_in_type||'Unknown',txTone:r.tone_out||'—',rxTone:r.tone_in||'—',sourceUrl:r.source_url||''}));
+  repeaterData=(data||[]).map(r=>{const toneType=r.tone_out_type&&r.tone_out_type!=='Unknown'?r.tone_out_type:(r.tone_in_type||'Unknown');return {...r,toneType,txTone:formatRepeaterTone(toneType,r.tone_out),rxTone:formatRepeaterTone(toneType,r.tone_in),sourceUrl:r.source_url||''}});
   window.repeaterUpdated=new Date().toLocaleDateString();renderRepeaters();
  }
  let repeaterAction='add';
- function syncRepeaterToneField(typeId,valueId){
-  const noTone=$(typeId).value==='None';
-  $(valueId).disabled=noTone;
-  if(noTone)$(valueId).value='';
+ const ctcssToneValues=['67.0','69.3','71.9','74.4','77.0','79.7','82.5','85.4','88.5','91.5','94.8','97.4','100.0','103.5','107.2','110.9','114.8','118.8','123.0','127.3','131.8','136.5','141.3','146.2','151.4','156.7','159.8','162.2','165.5','167.9','171.3','173.8','177.3','179.9','183.5','186.2','189.9','192.8','196.6','199.5','203.5','206.5','210.7','218.1','225.7','229.1','233.6','241.8','250.3','254.1'];
+ const dcsToneValues=['023','025','026','031','032','036','043','047','051','053','054','065','071','072','073','074','114','115','116','122','125','131','132','134','143','145','152','155','156','162','165','172','174','205','212','223','225','226','243','244','245','246','251','252','255','261','263','265','266','271','274','306','311','315','325','331','332','343','346','351','356','364','365','371','411','412','413','423','431','432','445','446','452','454','455','462','464','465','466','503','506','516','523','526','532','546','565','606','612','624','627','631','632','654','662','664','703','712','723','731','732','734','743','754'];
+ function normalizeRepeaterTone(type,value){
+  const raw=String(value??'').trim();if(!raw||raw==='—'||raw.toLowerCase()==='none'||raw.toLowerCase()==='unlisted')return '';
+  if(type==='DCS'){const match=raw.match(/(?:D|DPL|DCS)?\s*(\d{3})/i);return match?match[1]:''}
+  if(type==='CTCSS'){const match=raw.match(/(\d{2,3}\.\d)/);return match?match[1]:''}
+  return '';
  }
- [['repToneOutType','repToneOut'],['repToneInType','repToneIn']].forEach(([typeId,valueId])=>$(typeId).addEventListener('change',()=>syncRepeaterToneField(typeId,valueId)));
+ function formatRepeaterTone(type,value){
+  if(String(value??'').toLowerCase()==='none')return 'None';
+  return normalizeRepeaterTone(type,value)||'—';
+ }
+ function populateRepeaterToneSelect(id,type,value){
+  const select=$(id),values=type==='CTCSS'?ctcssToneValues:type==='DCS'?dcsToneValues:[];
+  select.innerHTML='<option value="">Select a tone</option>'+values.map(v=>'<option value="'+v+'">'+(type==='CTCSS'?v+' Hz':v)+'</option>').join('');
+  const normalized=normalizeRepeaterTone(type,value);
+  if(normalized&&values.includes(normalized))select.value=normalized;
+  select.disabled=!values.length;
+ }
+ function syncRepeaterToneFields(){
+  const type=$('repToneType').value;
+  populateRepeaterToneSelect('repToneOut',type,$('repToneOut').value);
+  populateRepeaterToneSelect('repToneIn',type,$('repToneIn').value);
+ }
+ $('repToneType').addEventListener('change',()=>{ $('repToneOut').value='';$('repToneIn').value='';syncRepeaterToneFields();});
  function openRepeaterForm(action){
   repeaterAction=action;$('repeaterFormWrap').hidden=false;
   $('repeaterTargetWrap').hidden=action!=='edit';
   $('repeaterFormTitle').textContent=action==='edit'?'Suggest a Repeater Edit':'Submit a New Repeater';
   $('repeaterTarget').innerHTML=repeaterData.map(r=>'<option value="'+r.id+'">'+esc(r.name)+' — '+esc(r.city)+' ('+esc(r.frequency)+')</option>').join('');
-  ['repName','repFrequency','repCity','repCounty','repZip','repToneIn','repToneOut','repCallsign','repSource'].forEach(id=>$(id).value='');
-  $('repToneInType').value='Unknown';$('repToneOutType').value='Unknown';
-  $('repToneIn').disabled=false;$('repToneOut').disabled=false;
+  ['repName','repFrequency','repCity','repCounty','repZip','repCallsign','repSource'].forEach(id=>$(id).value='');
+  $('repToneType').value='Unknown';$('repToneOut').value='';$('repToneIn').value='';
   $('repAccess').value='Open System';$('repeaterFormStatus').textContent='';
+  syncRepeaterToneFields();
   if(action==='edit'&&repeaterData.length)fillRepeaterEdit();
-  syncRepeaterToneField('repToneInType','repToneIn');syncRepeaterToneField('repToneOutType','repToneOut');
  }
  function fillRepeaterEdit(){
   const r=repeaterData.find(x=>String(x.id)===String($('repeaterTarget').value))||{};
   $('repName').value=r.name||'';$('repFrequency').value=r.frequency||'';
   $('repCity').value=r.city||'';$('repCounty').value=r.county||'';$('repZip').value=r.zip||'';
-  $('repToneIn').value=r.tone_in||r.rxTone||'';$('repToneOut').value=r.tone_out||r.txTone||'';
-  $('repToneInType').value=r.tone_in_type||'Unknown';$('repToneOutType').value=r.tone_out_type||'Unknown';
-  syncRepeaterToneField('repToneInType','repToneIn');syncRepeaterToneField('repToneOutType','repToneOut');
+  $('repToneType').value=(r.tone_out_type&&r.tone_out_type!=='Unknown'?r.tone_out_type:(r.tone_in_type||'Unknown'));
+  $('repToneOut').value=r.tone_out||'';$('repToneIn').value=r.tone_in||'';
+  syncRepeaterToneFields();
   $('repAccess').value=r.access_type||'Unknown';$('repSource').value=r.source_url||r.sourceUrl||'';
  }
  $('addRepeaterBtn').onclick=()=>openRepeaterForm('add');
@@ -791,7 +810,8 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   const client=initScheduleClient();
   if(!client){$('repeaterFormStatus').textContent='Submission service is not configured.';return}
   const target=repeaterAction==='edit'?repeaterData.find(r=>String(r.id)===String($('repeaterTarget').value)):null;
-  const payload={name,frequency,city,state:'IN',county:$('repCounty').value.trim(),zip:$('repZip').value.trim(),access_type:$('repAccess').value,tone_in:$('repToneIn').value.trim(),tone_out:$('repToneOut').value.trim(),tone_in_type:$('repToneInType').value,tone_out_type:$('repToneOutType').value,submitter_callsign:$('repCallsign').value.trim(),source_url:$('repSource').value.trim()};
+  const toneType=$('repToneType').value,toneIn=$('repToneIn').value,toneOut=$('repToneOut').value;
+  const payload={name,frequency,city,state:'IN',county:$('repCounty').value.trim(),zip:$('repZip').value.trim(),access_type:$('repAccess').value,tone_in:toneType==='None'?'None':(toneIn||'Unlisted'),tone_out:toneType==='None'?'None':(toneOut||'Unlisted'),tone_type:toneType,tone_in_type:toneType,tone_out_type:toneType,submitter_callsign:$('repCallsign').value.trim(),source_url:$('repSource').value.trim()};
   $('submitRepeater').disabled=true;$('repeaterFormStatus').textContent='Sending…';
   const {error}=await client.from('repeater_submissions').insert({submission_type:repeaterAction,target_name:target?.name||null,target_repeater_id:target?.id||null,payload,status:'pending'});
   $('submitRepeater').disabled=false;
