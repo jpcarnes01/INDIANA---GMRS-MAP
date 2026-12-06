@@ -297,7 +297,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
    <div class="net-field"><label for="netFrequency">Frequency</label><input id="netFrequency" placeholder="e.g. 462.650 MHz"></div>
    <div class="net-field"><label for="netTone">PL Tone</label><input id="netTone" placeholder="e.g. 141.3 Hz"></div>
    <div class="net-field"><label for="netDate">Net Date</label><input id="netDate" type="date"></div>
-   <div class="net-field"><label for="netTime">Net Start Time</label><input id="netTime" type="time"></div>
+   <div class="net-field"><label for="netTime">Net Start Time (Indianapolis time)</label><input id="netTime" type="text" inputmode="text" placeholder="e.g. 7:30 PM" autocomplete="off"></div>
    <div class="net-field"><label for="netControllerCall">Net Control Call Sign</label><input id="netControllerCall" placeholder="Your call sign"></div>
    <div class="net-field"><label for="netControllerName">Net Control Name</label><input id="netControllerName" placeholder="Your name"></div>
   </div>
@@ -380,7 +380,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
     <div class="net-field"><label for="schedName">Net name</label><input id="schedName" maxlength="100" placeholder="e.g. Central Indiana GMRS Net" required></div>
     <div class="net-field"><label for="schedType">Net type</label><select id="schedType"><option value="Repeater">Repeater</option><option value="Simplex">Simplex</option></select></div>
     <div class="net-field"><label for="schedDay">Day of week</label><select id="schedDay"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
-    <div class="net-field"><label for="schedTime">Start time (your local time)</label><input id="schedTime" type="time" required></div>
+    <div class="net-field"><label for="schedTime">Start time (Indianapolis time)</label><input id="schedTime" type="text" inputmode="text" placeholder="e.g. 7:30 PM" autocomplete="off" required></div>
     <div class="net-field"><label for="schedFrequency">Frequency (MHz)</label><input id="schedFrequency" maxlength="30" placeholder="462.650" required></div>
     <div class="net-field"><label for="schedLocation">Location / repeater</label><input id="schedLocation" maxlength="120" placeholder="City, county, or repeater name" required></div>
     <div class="net-field" id="schedToneTypeWrap"><label for="schedToneType">Tone type</label><select id="schedToneType"><option>CTCSS</option><option>DCS</option><option>DPL</option><option>Other</option><option>No tone</option><option>Unknown</option></select></div>
@@ -733,8 +733,8 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  };
  $('publishSchedule').onclick=async()=>{
   const client=initScheduleClient();if(!client){scheduleStatus('Database is not connected yet. Finish the Supabase setup first.',true);return}
-  const net_name=$('schedName').value.trim(),start_time=$('schedTime').value,frequency_mhz=$('schedFrequency').value.trim(),location=$('schedLocation').value.trim();
-  if(!net_name||!start_time||!frequency_mhz||!location){scheduleStatus('Please complete net name, day, time, frequency, and location.',true);return}
+  const net_name=$('schedName').value.trim(),start_time=parseIndianapolisTime($('schedTime').value),frequency_mhz=$('schedFrequency').value.trim(),location=$('schedLocation').value.trim();
+  if(!net_name||!start_time||!frequency_mhz||!location){scheduleStatus('Please enter a net name, frequency, location, and a valid time such as 7:30 PM.',true);return}
   const isSimplex=$('schedType').value==='Simplex';
   const row={net_name,net_type:$('schedType').value,day_of_week:Number($('schedDay').value),start_time,frequency_mhz:frequency_mhz+' MHz',location,tone_type:isSimplex?'No tone':$('schedToneType').value,tone_value:isSimplex?'':$('schedTone').value.trim(),organizer_callsign:$('schedContact').value.trim()};
   $('publishSchedule').disabled=true;scheduleStatus('Sending your net for verification…');
@@ -886,10 +886,10 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   ['checkCall','checkName','checkCity','checkCounty'].forEach(id=>$(id).value='');foundRecord=null;$('lookupStatus').textContent='Check-in added in sequence.';renderRoster();
  };
  $('startNet').onclick=()=>{
-  const title=$('netTitle').value.trim(),controller=$('netControllerCall').value.trim().toUpperCase();
-  if(!title||!controller){status('Enter a repeater/net title and net control call sign to start.',true);return}
+  const title=$('netTitle').value.trim(),controller=$('netControllerCall').value.trim().toUpperCase(),netStartTime=parseIndianapolisTime($('netTime').value);
+  if(!title||!controller){status('Enter a repeater/net title and net control call sign to start.',true);return}if($('netTime').value.trim()&&!netStartTime){status('Enter a valid start time such as 7:30 PM (Indianapolis time).',true);return}
   if(active)return;
-  active={title,frequency:$('netFrequency').value.trim(),tone:$('netTone').value.trim(),date:$('netDate').value,time:$('netTime').value,controller,name:$('netControllerName').value.trim(),checkins:[],announcements:[],startedAt:new Date().toISOString()};
+  active={title,frequency:$('netFrequency').value.trim(),tone:$('netTone').value.trim(),date:$('netDate').value,time:netStartTime?formatIndianapolisTime(netStartTime):'',controller,name:$('netControllerName').value.trim(),checkins:[],announcements:[],startedAt:new Date().toISOString()};
   if(window.trackIngmrsEvent)window.trackIngmrsEvent('net_logger_started');
   activeButtons(true);persistDraft();status('Active net: '+title+' · Controller '+controller);renderRoster();renderAnnouncements();
  };
