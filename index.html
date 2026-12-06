@@ -192,12 +192,12 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
 #weeklyScheduleGrid .schedule-item-time{grid-column:2!important;grid-row:2!important;white-space:nowrap!important}
 #weeklyScheduleGrid .schedule-expand-indicator{grid-column:3!important;grid-row:2!important;justify-self:end!important}
 
-/* On desktop, keep the time on its own line below the frequency. */
+/* On desktop, show the time directly below the net name, with frequency beneath it. */
 @media(min-width:601px){
  #weeklyScheduleGrid .schedule-item-summary{grid-template-rows:auto auto auto!important}
- #weeklyScheduleGrid .schedule-item-frequency{grid-column:1!important;grid-row:2!important}
- #weeklyScheduleGrid .schedule-item-time{grid-column:1 / -1!important;grid-row:3!important;justify-self:start!important}
- #weeklyScheduleGrid .schedule-expand-indicator{grid-column:3!important;grid-row:2!important}
+ #weeklyScheduleGrid .schedule-item-time{grid-column:1 / -1!important;grid-row:2!important;justify-self:start!important}
+ #weeklyScheduleGrid .schedule-item-frequency{grid-column:1!important;grid-row:3!important}
+ #weeklyScheduleGrid .schedule-expand-indicator{grid-column:3!important;grid-row:3!important}
 }
 @media(max-width:360px){
  #weeklyScheduleGrid .schedule-item-summary{grid-template-columns:minmax(0,1fr) auto auto!important}
