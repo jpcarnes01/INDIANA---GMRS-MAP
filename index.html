@@ -893,15 +893,6 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
     ctx.beginPath();ctx.arc(0,0,radius,-.72,.72);ctx.stroke();
     ctx.beginPath();ctx.arc(0,0,radius,Math.PI-.72,Math.PI+.72);ctx.stroke();
    }
-   // Tiny Santa hat perched on each floating radio signal.
-   ctx.save();
-   ctx.lineCap='round';ctx.lineJoin='round';
-   ctx.fillStyle='#d62828';
-   ctx.beginPath();ctx.moveTo(-s*.58,-s*.62);ctx.lineTo(s*.48,-s*.62);ctx.lineTo(s*.28,-s*1.48);ctx.closePath();ctx.fill();
-   ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2,s*.19);
-   ctx.beginPath();ctx.moveTo(-s*.62,-s*.61);ctx.lineTo(s*.51,-s*.61);ctx.stroke();
-   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s*.31,-s*1.48,s*.16,0,Math.PI*2);ctx.fill();
-   ctx.restore();
    ctx.restore();
   }
   raf=requestAnimationFrame(draw);
