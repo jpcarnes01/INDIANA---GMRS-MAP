@@ -440,6 +440,7 @@ document.getElementById('tiles').addEventListener('change',e=>{Object.values(lay
 const cluster=L.markerClusterGroup({chunkedLoading:true});map.addLayer(cluster);
 let records=[];window.records=records;
 const norm=s=>(s||'').toString().toLowerCase().trim();
+function nameMatches(name,query){const nameParts=norm(name).replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);const queryParts=norm(query).replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);return queryParts.length>0&&queryParts.every(part=>nameParts.some(namePart=>namePart.includes(part)));}
 function popup(r){const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));return '<div class="popup"><b>'+esc(r.call_sign)+'</b><br>'+esc(r.name)+'<br>'+esc(r.street)+'<br>'+esc([r.city,r.state,r.zip].filter(Boolean).join(', '))+'<br>'+esc(r.county)+' County<br><a target="_blank" rel="noopener" href="https://wireless2.fcc.gov/UlsApp/UlsSearch/license.jsp?licKey='+encodeURIComponent(r.usid)+'">FCC license record</a></div>'}
 let filteredRecords=[];
 // Only plot coordinates that fall inside Indiana; bad geocodes (including Atlantic Ocean points) stay out of the map.
@@ -452,7 +453,7 @@ function render(){
  records.forEach(r=>{
   if(co&&r.county!==co)return;
   if(ci&&r.city!==ci)return;
-  if(hasCriteria&&q&&!norm(r[criteria]).includes(q))return;
+  if(hasCriteria&&q&&(criteria==='name'?!nameMatches(r.name,q):!norm(r[criteria]).includes(q)))return;
   filteredRecords.push(r);
   if(!isIndianaPoint(r))return;
   const m=L.marker([+r.lat,+r.lon]).bindPopup(popup(r));cluster.addLayer(m);shown++;
