@@ -213,6 +213,13 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  #weeklyScheduleGrid .schedule-expand-indicator{grid-column:2!important;grid-row:2 / span 2!important;align-self:center!important;justify-self:end!important}
 }
 </style>
+<style id="coverage-tab-style">
+#coverageSection .net-field input,#coverageSection .net-field select{width:100%;min-width:0;padding:10px;border:1px solid #cbd7cd;border-radius:8px;font:inherit}
+#coverageSection #coverageMap{width:100%;max-width:none}
+#coverageSection .net-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#coverageSection #coverageStatus{flex:1 1 220px}
+@media(max-width:600px){#coverageSection #coverageMap{height:52vh!important;min-height:320px!important}}
+</style>
 </head><body>
 <header class="brand-banner">
  <canvas id="radioWaveSaver" aria-hidden="true"></canvas>
@@ -267,7 +274,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  border-color:#145c2e!important;
 }
 </style>
-<div class="net-nav"><button id="showMap" class="active" type="button">IN GMRS Map</button><button id="showRepeaters" type="button">IN Repeaters</button><button id="showSchedules" type="button">Net Schedule</button><button id="showNet" type="button">Net Logger</button><button id="showSupport" type="button">Support INgmrsMAP</button></div><section id="mapSection">
+<div class="net-nav"><button id="showMap" class="active" type="button">IN GMRS Map</button><button id="showRepeaters" type="button">IN Repeaters</button><button id="showSchedules" type="button">Net Schedule</button><button id="showNet" type="button">Net Logger</button><button id="showCoverage" type="button">Repeater Coverage</button><button id="showSupport" type="button">Support INgmrsMAP</button></div><section id="mapSection">
 <div class="toolbar">
  <div class="search-row">
   <div class="search-criteria-field"><label for="searchBy">Search field <span class="required-asterisk" aria-hidden="true">*</span></label><select id="searchBy" aria-label="Search criteria" required><option value="">Select search criteria…</option><option value="call_sign">Call Sign</option><option value="name">Licensee Name</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="city">City</option></select></div>
@@ -412,6 +419,38 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  </div>
 </section>
 
+<section id="coverageSection" class="net-panel">
+ <h2>GMRS Repeater Coverage</h2>
+ <p class="net-muted">Explore a transmitter location and configure a preliminary coverage study. Choose a location by searching or tapping the map.</p>
+ <div class="net-card">
+  <h3>Radio and antenna settings</h3>
+  <div class="net-grid">
+   <div class="net-field"><label for="coverageRadioType">Radio type</label><select id="coverageRadioType"><option value="repeater">Repeater</option><option value="handheld">Handheld</option></select></div>
+   <div class="net-field"><label for="coveragePower">Transmit power</label><select id="coveragePower"><option value="0.5">0.5 watts</option><option value="2">2 watts</option><option value="5" selected>5 watts</option><option value="10">10 watts</option><option value="20">20 watts</option><option value="50">50 watts</option></select></div>
+   <div class="net-field"><label for="coverageTxHeight">Transmitting antenna height (feet AGL)</label><input id="coverageTxHeight" type="number" min="1" max="500" step="1" value="30"></div>
+   <div class="net-field"><label for="coverageRxHeight">Receiving antenna height (feet AGL)</label><input id="coverageRxHeight" type="number" min="1" max="200" step="1" value="6"></div>
+   <div class="net-field"><label for="coverageSearch">Find transmitter location</label><input id="coverageSearch" type="search" placeholder="Street address, city, or ZIP code"></div>
+   <div class="net-field" style="align-self:end"><button class="net-btn" id="coverageFind" type="button">Find location</button></div>
+  </div>
+  <p class="net-muted" id="coverageCoordinates" aria-live="polite">No transmitter location selected. Tap the map to place it.</p>
+ </div>
+ <div class="net-card">
+  <h3>Select transmitter location</h3>
+  <div id="coverageMap" role="application" aria-label="Map for selecting transmitter location" style="height:55vh;min-height:340px;border:1px solid #dce5de;border-radius:10px;overflow:hidden"></div>
+  <div class="net-actions" style="margin-top:12px"><button class="net-btn" id="coverageCalculate" type="button">Calculate coverage</button><button class="net-btn secondary" id="coverageClear" type="button">Clear location</button><span id="coverageStatus" class="net-status" aria-live="polite">Select a transmitter location to begin.</span></div>
+ </div>
+ <div class="net-card">
+  <h3>Signal strength guide</h3>
+  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#22c55e;margin-right:7px"></span><b>Strong</b> — clear, full-quieting signal</p>
+  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#eab308;margin-right:7px"></span><b>Usable</b> — solid two-way communication</p>
+  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#f97316;margin-right:7px"></span><b>Fringe</b> — weak or intermittent communication</p>
+ </div>
+ <div class="net-card" style="background:#fff9e9;border-color:#ead9a7">
+  <b>Coverage estimate disclaimer</b>
+  <p class="net-muted">Coverage estimates are for planning purposes only and are not guarantees of communication. Actual range can vary significantly with terrain, hills, valleys, buildings, trees, weather, antenna height and placement, feed-line loss, and radio performance. The map must not be treated as proof that a radio link will work.</p>
+  <p class="net-muted">A complete estimate requires terrain elevation data and a validated radio-propagation calculation that accounts for Earth curvature and atmospheric refraction. This location and settings interface is being prepared; it does not yet calculate or display predicted coverage.</p>
+ </div>
+</section>
 <section id="supportSection" class="net-panel">
  <h2>Support INgmrsMAP</h2>
  <p class="net-muted">If INgmrsMAP has been useful to you, a voluntary contribution helps support the time and effort that go into building and maintaining this community resource. Thank you for helping keep it available to everyone!</p>
@@ -484,23 +523,70 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  const toolbar=document.querySelector('.toolbar'), stats=document.querySelector('.stats'), map=document.getElementById('map'), note=document.querySelector('.note');
  const searchResults=document.getElementById('searchResults');
  [toolbar,stats,map,searchResults,note].forEach(el=>{if(el)mapSection.appendChild(el)});
- const scheduleSection=$('scheduleSection'),supportSection=$('supportSection');
+ const scheduleSection=$('scheduleSection'),supportSection=$('supportSection'),coverageSection=$('coverageSection');
+ let coverageMap=null,coverageMarker=null,coverageMapInitialized=false;
+ function initCoverageMap(){
+  if(coverageMapInitialized){coverageMap.invalidateSize();return}
+  if(!window.L||!$('coverageMap'))return;
+  coverageMap=L.map('coverageMap').setView([39.9,-86.2],8);
+  const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+  const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap (CC-BY-SA)'});
+  street.addTo(coverageMap);
+  L.control.layers({'Street map':street,'Topographic map':topo}).addTo(coverageMap);
+  coverageMap.on('click',e=>setCoveragePoint(e.latlng.lat,e.latlng.lng));
+  coverageMapInitialized=true;
+  setTimeout(()=>coverageMap.invalidateSize(),100);
+ }
+ function setCoveragePoint(lat,lng){
+  if(!coverageMap)return;
+  if(coverageMarker)coverageMarker.setLatLng([lat,lng]);
+  else coverageMarker=L.marker([lat,lng],{draggable:true}).addTo(coverageMap).on('dragend',e=>{const p=e.target.getLatLng();setCoveragePoint(p.lat,p.lng)});
+  $('coverageCoordinates').textContent='Transmitter location: '+lat.toFixed(5)+', '+lng.toFixed(5)+' (marker can be dragged)';
+  $('coverageStatus').textContent='Location selected. Terrain-based coverage calculation is not active yet.';
+ }
+ $('coverageFind').onclick=async()=>{
+  const q=$('coverageSearch').value.trim();
+  if(!q){$('coverageStatus').textContent='Enter an address, city, or ZIP code first.';return}
+  $('coverageStatus').textContent='Searching for location…';
+  try{
+   const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Indiana, USA');
+   const response=await fetch(url,{headers:{'Accept':'application/json'}});
+   if(!response.ok)throw new Error('Location search unavailable');
+   const found=await response.json();
+   if(!found.length)throw new Error('No matching location found. Try a nearby city or ZIP code.');
+   const lat=Number(found[0].lat),lng=Number(found[0].lon);
+   if(!Number.isFinite(lat)||!Number.isFinite(lng))throw new Error('The location result was invalid.');
+   initCoverageMap();coverageMap.setView([lat,lng],14);setCoveragePoint(lat,lng);
+   $('coverageStatus').textContent='Location found. Confirm the marker position on the map.';
+  }catch(err){$('coverageStatus').textContent=err.message||'Could not find that location.'}
+ };
+ $('coverageClear').onclick=()=>{
+  if(coverageMarker){coverageMap.removeLayer(coverageMarker);coverageMarker=null}
+  $('coverageCoordinates').textContent='No transmitter location selected. Tap the map to place it.';
+  $('coverageStatus').textContent='Location cleared.';
+ };
+ $('coverageCalculate').onclick=()=>{
+  $('coverageStatus').textContent='The terrain-propagation engine is not connected yet. No coverage area will be drawn until elevation data, Earth-curvature handling, and the radio model are implemented and validated.';
+ };
  function activateTab(tab){
   mapSection.classList.toggle('hidden',tab!=='showMap');
   netSection.classList.toggle('active',tab==='showNet');
   repeaterSection.classList.toggle('active',tab==='showRepeaters');
   scheduleSection.classList.toggle('active',tab==='showSchedules');
   supportSection.classList.toggle('active',tab==='showSupport');
-  ['showMap','showNet','showRepeaters','showSchedules','showSupport'].forEach(id=>$(id).classList.toggle('active',id===tab));
-  if(window.trackIngmrsEvent)window.trackIngmrsEvent('tab_click',{tab_name:({showMap:'IN GMRS Map',showNet:'Net Logger',showRepeaters:'IN Repeaters',showSchedules:'Net Schedule',showSupport:'Support INgmrsMAP'})[tab]||tab});
+  coverageSection.classList.toggle('active',tab==='showCoverage');
+  ['showMap','showNet','showRepeaters','showSchedules','showCoverage','showSupport'].forEach(id=>$(id).classList.toggle('active',id===tab));
+  if(window.trackIngmrsEvent)window.trackIngmrsEvent('tab_click',{tab_name:({showMap:'IN GMRS Map',showNet:'Net Logger',showRepeaters:'IN Repeaters',showSchedules:'Net Schedule',showCoverage:'Repeater Coverage',showSupport:'Support INgmrsMAP'})[tab]||tab});
   if(tab==='showMap')setTimeout(()=>map.invalidateSize(),50);
   if(tab==='showRepeaters')loadRepeaterDirectory();
   if(tab==='showSchedules'){initializeScheduleAuth();loadSchedules()}
+  if(tab==='showCoverage')setTimeout(()=>initCoverageMap(),80);
  }
  $('showMap').onclick=()=>activateTab('showMap');
  $('showNet').onclick=()=>activateTab('showNet');
  $('showRepeaters').onclick=()=>activateTab('showRepeaters');
  $('showSchedules').onclick=()=>activateTab('showSchedules');
+ $('showCoverage').onclick=()=>activateTab('showCoverage');
  $('showSupport').onclick=()=>activateTab('showSupport');
  const SUPABASE_URL='https://emcwfsgmwpfejnwlkrse.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_FgAA6_zwwKRcz_sZu_zkRA_rb6tJ9BS';
