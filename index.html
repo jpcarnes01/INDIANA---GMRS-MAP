@@ -441,15 +441,15 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  </div>
  <div class="net-card">
   <h3>Signal strength guide</h3>
-  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#22c55e;margin-right:7px"></span><b>Strong</b> — clear, full-quieting signal</p>
-  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#eab308;margin-right:7px"></span><b>Usable</b> — solid two-way communication</p>
-  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#f97316;margin-right:7px"></span><b>Fringe</b> — weak or intermittent communication</p>
+  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#22c55e;margin-right:7px"></span><b>Strong (green)</b> — strongest predicted signal</p>
+  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#eab308;margin-right:7px"></span><b>Usable (yellow)</b> — weaker signal; some static may be present</p>
+  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#f97316;margin-right:7px"></span><b>Fringe (orange)</b> — weak, intermittent reception</p>
  </div>
  <div class="net-card" style="background:#fff9e9;border-color:#ead9a7">
   <b>Coverage estimate disclaimer</b>
   <p class="net-muted">Coverage estimates are for planning purposes only and are not guarantees of communication. Actual range can vary significantly with terrain, hills, valleys, buildings, trees, weather, antenna height and placement, feed-line loss, and radio performance. The map must not be treated as proof that a radio link will work.</p>
   <p class="net-muted">This map uses USGS 3DEP/NED elevation data and a terrain-screened radio-link calculation. It samples terrain along multiple directions, includes Earth curvature using a standard 4/3-Earth refraction assumption, uses Fresnel-normalized terrain obstruction and estimates free-space path loss with a single-edge diffraction approximation. GMRS is modeled at 462.6 MHz with assumed 0 dBi antennas and 1 dB system loss.</p>
-  <p class="net-muted"><b>Model limitations:</b> This is a planning estimate, not a full NTIA Longley–Rice/ITM prediction. The public elevation service and terrain sampling resolution limit detail. Buildings, vegetation, antenna patterns, cable losses beyond the stated assumption, local interference, and actual receiver performance are not modeled. Weather-related fading is not predicted.</p>
+  <p class="net-muted"><b>Model limitations:</b> This is a planning estimate, not a full NTIA Longley–Rice/ITM prediction. The public elevation service and 500-meter radial sampling interval limit detail. The calculation checks 48 bearings and extends up to 60 km. Buildings, vegetation, antenna patterns, cable losses beyond the stated assumption, local interference, and actual receiver performance are not modeled. Weather-related fading is not predicted.</p>
  </div>
 </section>
 <section id="supportSection" class="net-panel">
@@ -603,25 +603,28 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   return 6.9+20*Math.log10(Math.sqrt((v-0.1)*(v-0.1)+1)+v-0.1);
  }
  function calculateRayReach(elevations,txGround,txHeightM,rxHeightM,txDbm,distancesKm){
+  // Planning thresholds approximate clear / noisy / edge-of-service analog GMRS reception.
   const reach={strong:0,usable:0,fringe:0},frequencyMHz=462.6,lambda=299792458/(frequencyMHz*1e6),effectiveEarthM=(6371008.8*4/3);
   for(let i=0;i<distancesKm.length;i++){
    const D=distancesKm[i]*1000,rxGround=elevations[i],txAmsl=txGround+txHeightM,rxAmsl=rxGround+rxHeightM;
    let worstV=-Infinity;
+   // Every sampled terrain point between transmitter and receiver is checked against
+   // the curved effective-Earth ray and its first Fresnel zone.
    for(let j=0;j<i;j++){
     const d1=distancesKm[j]*1000,d2=D-d1;
     if(d2<=0)continue;
     const line=txAmsl+(rxAmsl-txAmsl)*(d1/D);
     const earthBulge=(d1*d2)/(2*effectiveEarthM);
-    const fresnel=Math.sqrt(lambda*d1*d2/D);
-    const v=(elevations[j]+earthBulge-line)*Math.sqrt((2*D)/(lambda*d1*d2));
-    worstV=Math.max(worstV,v);
+    const clearance=elevations[j]+earthBulge-line;
+    const v=clearance*Math.sqrt((2*D)/(lambda*d1*d2));
+    if(v>worstV)worstV=v;
    }
    const diffraction=Number.isFinite(worstV)?knifeEdgeLoss(worstV):0;
    const fspl=32.44+20*Math.log10(frequencyMHz)+20*Math.log10(distancesKm[i]);
    const received=txDbm-fspl-diffraction-1.0;
-   if(received>=-85)reach.strong=distancesKm[i];
-   if(received>=-100)reach.usable=distancesKm[i];
-   if(received>=-110)reach.fringe=distancesKm[i];
+   if(received>=-95)reach.strong=distancesKm[i];
+   if(received>=-110)reach.usable=distancesKm[i];
+   if(received>=-120)reach.fringe=distancesKm[i];
   }
   return reach;
  }
@@ -631,7 +634,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(!(txHeight>0&&rxHeight>0&&watts>0)){$('coverageStatus').textContent='Enter valid positive antenna heights and transmit power.';return}
   const runId=++coverageCalculationId;
   coverageResults.clearLayers();
-  const tx=coverageMarker.getLatLng(),bearings=48,stepKm=1,maxKm=30,distances=Array.from({length:maxKm/stepKm},(_,i)=>(i+1)*stepKm);
+  const tx=coverageMarker.getLatLng(),bearings=48,stepKm=0.5,maxKm=60,distances=Array.from({length:Math.round(maxKm/stepKm)},(_,i)=>(i+1)*stepKm);
   const txHeightM=txHeight*0.3048,rxHeightM=rxHeight*0.3048,txDbm=30+10*Math.log10(watts);
   const pointGrid=[],allPoints=[];
   for(let b=0;b<bearings;b++){
@@ -641,7 +644,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   }
   const requestPoints=[[tx.lat,tx.lng],...allPoints];
   $('coverageCalculate').disabled=true;
-  $('coverageStatus').textContent='Preparing terrain profiles…';
+  $('coverageStatus').textContent='Preparing 48 terrain profiles at 500-meter intervals out to 60 km. This may take about a minute…';
   try{
    const elevations=await getCoverageElevations(requestPoints,runId);
    if(runId!==coverageCalculationId)return;
@@ -653,9 +656,9 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
    const polygonFor=key=>reachByBearing.map((r,b)=>destinationPoint(tx.lat,tx.lng,b*360/bearings,r[key]));
    const fringe=polygonFor('fringe'),usable=polygonFor('usable'),strong=polygonFor('strong');
    if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The selected settings did not produce a predicted fringe-level link within 30 km. Try a higher antenna or more transmit power.');
-   L.polygon(fringe,{color:'#f97316',weight:1,opacity:.9,fillColor:'#f97316',fillOpacity:.20}).addTo(coverageResults);
-   if(Math.max(...reachByBearing.map(r=>r.usable))>0)L.polygon(usable,{color:'#eab308',weight:1,opacity:.9,fillColor:'#eab308',fillOpacity:.24}).addTo(coverageResults);
-   if(Math.max(...reachByBearing.map(r=>r.strong))>0)L.polygon(strong,{color:'#22c55e',weight:1,opacity:.95,fillColor:'#22c55e',fillOpacity:.28}).addTo(coverageResults);
+   L.polygon(fringe,{color:'#ea580c',weight:2,opacity:1,fillColor:'#f97316',fillOpacity:.24}).addTo(coverageResults);
+   if(Math.max(...reachByBearing.map(r=>r.usable))>0)L.polygon(usable,{color:'#ca8a04',weight:2,opacity:1,fillColor:'#eab308',fillOpacity:.32}).addTo(coverageResults);
+   if(Math.max(...reachByBearing.map(r=>r.strong))>0)L.polygon(strong,{color:'#15803d',weight:2,opacity:1,fillColor:'#22c55e',fillOpacity:.38}).addTo(coverageResults);
    coverageResults.addTo(coverageMap);
    const maxReach=Math.max(...reachByBearing.map(r=>r.fringe));
    const average=key=>reachByBearing.reduce((sum,r)=>sum+r[key],0)/bearings;
