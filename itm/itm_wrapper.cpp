@@ -1,4 +1,6 @@
 #include "itm.h"
+#include "Enums.h"
+#include "Errors.h"
 #include <vector>
 #include <cmath>
 
