@@ -580,7 +580,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const coverageTerrainCachePrefix='ingmrs_terrain_v3_';
  function coverageTerrainCacheKey(tx,bearings,stepKm,maxKm){
-  return coverageTerrainCachePrefix+[tx.lat.toFixed(5),tx.lng.toFixed(5),bearings,stepKm,maxKm].join('_');
+  return coverageTerrainCachePrefix+[tx.lat.toFixed(6),tx.lng.toFixed(6),bearings,stepKm,maxKm].join('_');
  }
  async function getCoverageElevations(points,runId,cacheKey){
   let cached=null;
@@ -657,12 +657,14 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   for(let b=0;b<bearings;b++)for(const d of distances)points.push(destinationPoint(tx.lat,tx.lng,b*360/bearings,d));
   return {distances,points};
  }
- function drawCoverageResult(tx,elevations,bearings,stepKm,txHeightM,rxHeightM,txDbm,itm,showStatus){
+ async function drawCoverageResult(tx,elevations,bearings,stepKm,txHeightM,rxHeightM,txDbm,itm,runId,showStatus){
   const distances=Math.round(60/stepKm),txGround=elevations[0],reachByBearing=[];
   for(let b=0;b<bearings;b++){
+   if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
    const rayElev=elevations.slice(1+b*distances,1+(b+1)*distances);
    reachByBearing.push(calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm,stepKm));
    if(showStatus&&(b+1)%8===0)$('coverageStatus').textContent='Calculating Longley–Rice coverage… '+(b+1)+' of '+bearings+' directions';
+   if((b+1)%2===0)await new Promise(resolve=>setTimeout(resolve,0));
   }
   const polygonFor=key=>reachByBearing.map((r,b)=>destinationPoint(tx.lat,tx.lng,b*360/bearings,r[key]));
   const fringe=polygonFor('fringe'),usable=polygonFor('usable'),strong=polygonFor('strong');
@@ -694,7 +696,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
    const previewKey=coverageTerrainCacheKey(tx,preview.bearings,preview.stepKm,preview.maxKm);
    const previewElevations=await getCoverageElevations(previewGrid.points,runId,previewKey);
    if(runId!==coverageCalculationId)return;
-   const previewSummary=drawCoverageResult(tx,previewElevations,preview.bearings,preview.stepKm,txHeightM,rxHeightM,txDbm,itm,false);
+   const previewSummary=await drawCoverageResult(tx,previewElevations,preview.bearings,preview.stepKm,txHeightM,rxHeightM,txDbm,itm,runId,false);
    $('coverageStatus').textContent='Quick Longley–Rice preview shown · refining terrain detail… '+previewSummary;
    // Full-resolution result: 48 radial profiles at the original 500 m spacing.
    const detailed={bearings:48,stepKm:.5,maxKm:60};
@@ -702,7 +704,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
    const detailedKey=coverageTerrainCacheKey(tx,detailed.bearings,detailed.stepKm,detailed.maxKm);
    const detailedElevations=await getCoverageElevations(detailedGrid.points,runId,detailedKey);
    if(runId!==coverageCalculationId)return;
-   const summary=drawCoverageResult(tx,detailedElevations,detailed.bearings,detailed.stepKm,txHeightM,rxHeightM,txDbm,itm,false);
+   const summary=await drawCoverageResult(tx,detailedElevations,detailed.bearings,detailed.stepKm,txHeightM,rxHeightM,txDbm,itm,runId,false);
    $('coverageStatus').textContent='Detailed NTIA Longley–Rice estimate complete · '+summary+'.';
   }catch(err){
    if(runId===coverageCalculationId)$('coverageStatus').textContent=err.message||'Longley–Rice calculation failed.';
