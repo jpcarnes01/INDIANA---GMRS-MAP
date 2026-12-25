@@ -448,8 +448,8 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  <div class="net-card" style="background:#fff9e9;border-color:#ead9a7">
   <b>Coverage estimate disclaimer</b>
   <p class="net-muted">Coverage estimates are for planning purposes only and are not guarantees of communication. Actual range can vary significantly with terrain, hills, valleys, buildings, trees, weather, antenna height and placement, feed-line loss, and radio performance. The map must not be treated as proof that a radio link will work.</p>
-  <p class="net-muted">This map uses USGS 3DEP/NED elevation data and a terrain-screened radio-link calculation. It samples terrain along multiple directions, includes Earth curvature using a standard 4/3-Earth refraction assumption, uses Fresnel-normalized terrain obstruction and estimates free-space path loss with a single-edge diffraction approximation. GMRS is modeled at 462.6 MHz with assumed 0 dBi antennas and 1 dB system loss.</p>
-  <p class="net-muted"><b>Model limitations:</b> This is a planning estimate, not a full NTIA Longley–Rice/ITM prediction. The public elevation service and 500-meter radial sampling interval limit detail. The calculation checks 48 bearings and extends up to 60 km. Buildings, vegetation, antenna patterns, cable losses beyond the stated assumption, local interference, and actual receiver performance are not modeled. Weather-related fading is not predicted.</p>
+  <p class="net-muted">This map uses the official NTIA ITS Longley–Rice Irregular Terrain Model (ITM) point-to-point engine, compiled to WebAssembly. It evaluates terrain elevation profiles from the transmitter to locations in 48 directions, with 500-meter profile spacing, and includes the model's terrain irregularity, diffraction, troposcatter, atmospheric refraction, and effective-Earth treatment. The calculation uses 462.6 MHz, vertical polarization, continental-temperate climate, and the selected transmit and receive antenna heights.</p>
+  <p class="net-muted"><b>Model assumptions and limitations:</b> ITM uses median time/location/situation variability (50% each), surface refractivity 314 N-units, average-ground permittivity 15 and conductivity 0.005 S/m. The map converts predicted path loss into illustrative strong, usable, and fringe bands using assumed receiver thresholds of -95, -110, and -120 dBm. Antenna gains are assumed 0 dBi and feeder losses are not included. Buildings, vegetation, local interference, antenna patterns, and actual receiver performance are not modeled. This is a planning estimate, not a guarantee of coverage.</p>
  </div>
 </section>
 <section id="supportSection" class="net-panel">
@@ -598,33 +598,42 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(values.some(v=>v===null))throw new Error('Elevation data is missing for part of this area. Try a nearby transmitter location.');
   return values;
  }
- function knifeEdgeLoss(v){
-  if(v<=-0.78)return 0;
-  return 6.9+20*Math.log10(Math.sqrt((v-0.1)*(v-0.1)+1)+v-0.1);
+ let itmEnginePromise=null;
+ async function loadItmEngine(){
+  if(!itmEnginePromise){
+   itmEnginePromise=(async()=>{
+    const moduleUrl=new URL('./itm/itm_engine.js',document.baseURI).href;
+    const imported=await import(moduleUrl);
+    const createModule=imported.default;
+    if(typeof createModule!=='function')throw new Error('The NTIA ITM WebAssembly module is not available yet. Wait for the engine build to finish, then refresh.');
+    const mod=await createModule({locateFile:(path)=>new URL('./itm/'+path,document.baseURI).href});
+    return {mod,run:mod.cwrap('itm_path_loss','number',['number','number','number','number','number','number','number','number','number','number'])};
+   })().catch(err=>{itmEnginePromise=null;throw err});
+  }
+  return await itmEnginePromise;
  }
- function calculateRayReach(elevations,txGround,txHeightM,rxHeightM,txDbm,distancesKm){
-  // Planning thresholds approximate clear / noisy / edge-of-service analog GMRS reception.
-  const reach={strong:0,usable:0,fringe:0},frequencyMHz=462.6,lambda=299792458/(frequencyMHz*1e6),effectiveEarthM=(6371008.8*4/3);
-  for(let i=0;i<distancesKm.length;i++){
-   const D=distancesKm[i]*1000,rxGround=elevations[i],txAmsl=txGround+txHeightM,rxAmsl=rxGround+rxHeightM;
-   let worstV=-Infinity;
-   // Every sampled terrain point between transmitter and receiver is checked against
-   // the curved effective-Earth ray and its first Fresnel zone.
-   for(let j=0;j<i;j++){
-    const d1=distancesKm[j]*1000,d2=D-d1;
-    if(d2<=0)continue;
-    const line=txAmsl+(rxAmsl-txAmsl)*(d1/D);
-    const earthBulge=(d1*d2)/(2*effectiveEarthM);
-    const clearance=elevations[j]+earthBulge-line;
-    const v=clearance*Math.sqrt((2*D)/(lambda*d1*d2));
-    if(v>worstV)worstV=v;
+ function calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm){
+  const reach={strong:0,usable:0,fringe:0};
+  const profileBuffer=itm.mod._malloc(122*8),outputPtr=itm.mod._malloc(8);
+  if(!profileBuffer||!outputPtr)throw new Error('Unable to allocate memory for the ITM calculation.');
+  try{
+   for(let i=1;i<rayElev.length;i++){
+    const distanceKm=(i+1)*0.5;
+    if(distanceKm<1)continue;
+    const profile=[txGround,...rayElev.slice(0,i+1)];
+    itm.mod.HEAPF64.set(profile,profileBuffer/8);
+    const status=itm.run(txHeightM,rxHeightM,profileBuffer,profile.length,500,462.6,50,50,50,outputPtr);
+    if(status!==0&&status!==1)throw new Error('NTIA ITM returned error code '+status+' for a '+distanceKm.toFixed(1)+' km terrain path.');
+    const pathLossDb=itm.mod.HEAPF64[outputPtr/8];
+    if(!Number.isFinite(pathLossDb))throw new Error('NTIA ITM returned an invalid path-loss value.');
+    const receivedDbm=txDbm-pathLossDb;
+    if(receivedDbm>=-95)reach.strong=distanceKm;
+    if(receivedDbm>=-110)reach.usable=distanceKm;
+    if(receivedDbm>=-120)reach.fringe=distanceKm;
    }
-   const diffraction=Number.isFinite(worstV)?knifeEdgeLoss(worstV):0;
-   const fspl=32.44+20*Math.log10(frequencyMHz)+20*Math.log10(distancesKm[i]);
-   const received=txDbm-fspl-diffraction-1.0;
-   if(received>=-95)reach.strong=distancesKm[i];
-   if(received>=-110)reach.usable=distancesKm[i];
-   if(received>=-120)reach.fringe=distancesKm[i];
+  }finally{
+   itm.mod._free(profileBuffer);
+   itm.mod._free(outputPtr);
   }
   return reach;
  }
@@ -642,28 +651,30 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   }
   const requestPoints=[[tx.lat,tx.lng],...allPoints];
   $('coverageCalculate').disabled=true;
-  $('coverageStatus').textContent='Preparing 48 terrain profiles at 500-meter intervals out to 60 km. This may take about a minute…';
+  $('coverageStatus').textContent='Loading the official NTIA Longley–Rice engine…';
   try{
-   const elevations=await getCoverageElevations(requestPoints,runId);
+   const [elevations,itm]=await Promise.all([getCoverageElevations(requestPoints,runId),loadItmEngine()]);
    if(runId!==coverageCalculationId)return;
    const txGround=elevations[0],reachByBearing=[];
    for(let b=0;b<bearings;b++){
+    if(runId!==coverageCalculationId)return;
     const rayElev=elevations.slice(1+b*distances.length,1+(b+1)*distances.length);
-    reachByBearing.push(calculateRayReach(rayElev,txGround,txHeightM,rxHeightM,txDbm,distances));
+    reachByBearing.push(calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm));
+    if((b+1)%6===0)$('coverageStatus').textContent='Running NTIA Longley–Rice point-to-point calculations… '+(b+1)+' of '+bearings+' directions';
    }
    const polygonFor=key=>reachByBearing.map((r,b)=>destinationPoint(tx.lat,tx.lng,b*360/bearings,r[key]));
    const fringe=polygonFor('fringe'),usable=polygonFor('usable'),strong=polygonFor('strong');
-   if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The selected settings did not produce a predicted fringe-level link within 60 km. Try a higher antenna or more transmit power.');
+   if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The ITM model did not predict fringe-level reception within 60 km. Try different antenna heights or transmit power.');
    L.polygon(fringe,{color:'#ea580c',weight:2,opacity:1,fillColor:'#f97316',fillOpacity:.24}).addTo(coverageResults);
    if(Math.max(...reachByBearing.map(r=>r.usable))>0)L.polygon(usable,{color:'#ca8a04',weight:2,opacity:1,fillColor:'#eab308',fillOpacity:.32}).addTo(coverageResults);
    if(Math.max(...reachByBearing.map(r=>r.strong))>0)L.polygon(strong,{color:'#15803d',weight:2,opacity:1,fillColor:'#22c55e',fillOpacity:.38}).addTo(coverageResults);
    coverageResults.addTo(coverageMap);
    const maxReach=Math.max(...reachByBearing.map(r=>r.fringe));
    const average=key=>reachByBearing.reduce((sum,r)=>sum+r[key],0)/bearings;
-   $('coverageStatus').textContent='Terrain estimate complete · Strong avg reach '+average('strong').toFixed(1)+' km · Usable '+average('usable').toFixed(1)+' km · Fringe '+average('fringe').toFixed(1)+' km average (max '+maxReach.toFixed(0)+' km).';
+   $('coverageStatus').textContent='NTIA Longley–Rice estimate complete · Strong avg reach '+average('strong').toFixed(1)+' km · Usable '+average('usable').toFixed(1)+' km · Fringe '+average('fringe').toFixed(1)+' km average (max '+maxReach.toFixed(0)+' km).';
    $('coverageCoordinates').textContent='Transmitter: '+tx.lat.toFixed(5)+', '+tx.lng.toFixed(5)+' · Ground elevation '+txGround.toFixed(0)+' m above sea level.';
   }catch(err){
-   if(runId===coverageCalculationId)$('coverageStatus').textContent=err.message||'Coverage calculation failed.';
+   if(runId===coverageCalculationId)$('coverageStatus').textContent=err.message||'Longley–Rice calculation failed.';
   }finally{
    if(runId===coverageCalculationId)$('coverageCalculate').disabled=false;
   }
