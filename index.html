@@ -448,7 +448,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  <div class="net-card" style="background:#fff9e9;border-color:#ead9a7">
   <b>Coverage estimate disclaimer</b>
   <p class="net-muted">Coverage estimates are for planning purposes only and are not guarantees of communication. Actual range can vary significantly with terrain, hills, valleys, buildings, trees, weather, antenna height and placement, feed-line loss, and radio performance. The map must not be treated as proof that a radio link will work.</p>
-  <p class="net-muted">This map uses USGS 3DEP/NED elevation data and a terrain-screened radio-link calculation. It samples terrain along multiple directions, includes Earth curvature using a standard 4/3-Earth refraction assumption, evaluates first-Fresnel-zone obstruction, and estimates free-space path loss with a single-edge diffraction approximation. GMRS is modeled at 462.6 MHz with assumed 0 dBi antennas and 1 dB system loss.</p>
+  <p class="net-muted">This map uses USGS 3DEP/NED elevation data and a terrain-screened radio-link calculation. It samples terrain along multiple directions, includes Earth curvature using a standard 4/3-Earth refraction assumption, uses Fresnel-normalized terrain obstruction and estimates free-space path loss with a single-edge diffraction approximation. GMRS is modeled at 462.6 MHz with assumed 0 dBi antennas and 1 dB system loss.</p>
   <p class="net-muted"><b>Model limitations:</b> This is a planning estimate, not a full NTIA Longley–Rice/ITM prediction. The public elevation service and terrain sampling resolution limit detail. Buildings, vegetation, antenna patterns, cable losses beyond the stated assumption, local interference, and actual receiver performance are not modeled. Weather-related fading is not predicted.</p>
  </div>
 </section>
@@ -543,7 +543,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   if(coverageMarker)coverageMarker.setLatLng([lat,lng]);
   else coverageMarker=L.marker([lat,lng],{draggable:true}).addTo(coverageMap).on('dragend',e=>{const p=e.target.getLatLng();setCoveragePoint(p.lat,p.lng)});
   $('coverageCoordinates').textContent='Transmitter location: '+lat.toFixed(5)+', '+lng.toFixed(5)+' (marker can be dragged)';
-  $('coverageStatus').textContent='Location selected. Terrain-based coverage calculation is not active yet.';
+  coverageCalculationId++;coverageResults.clearLayers();$('coverageCalculate').disabled=false;$('coverageStatus').textContent='Location selected. Ready to calculate terrain-aware coverage.';
  }
  $('coverageFind').onclick=async()=>{
   const q=$('coverageSearch').value.trim();
