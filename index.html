@@ -587,13 +587,20 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   try{const raw=localStorage.getItem(cacheKey);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.length===points.length&&parsed.every(Number.isFinite))cached=parsed;}}catch(e){}
   if(cached){$('coverageStatus').textContent='Using saved terrain profile…';return cached;}
   const values=new Array(points.length),batches=[];
-  for(let start=0;start<points.length;start+=96)batches.push({start,points:points.slice(start,start+96)});
-  let next=0,completed=0;
+  for(let start=0;start<points.length;start+=100)batches.push({start,points:points.slice(start,start+100)});
+  let completed=0;
+  const batchCacheKey=(start)=>cacheKey+'_batch_'+start;
+  for(const batch of batches){
+   let saved=null;
+   try{const raw=localStorage.getItem(batchCacheKey(batch.start));if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.length===batch.points.length&&parsed.every(Number.isFinite))saved=parsed;}}catch(e){}
+   if(saved){saved.forEach((v,i)=>values[batch.start+i]=v);completed+=batch.points.length;}
+  }
+  $('coverageStatus').textContent='Retrieving terrain elevations… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
   const loadBatch=async batch=>{
    let lastError=null;
-   for(let attempt=0;attempt<3;attempt++){
+   for(let attempt=0;attempt<5;attempt++){
     if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
-    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),25000);
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
     try{
      const response=await fetch(SUPABASE_URL+'/functions/v1/terrain-elevation',{
       method:'POST',
@@ -601,33 +608,39 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
       body:JSON.stringify({locations:batch.points.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)).join('|')}),
       signal:controller.signal
      });
-     if(!response.ok){const detail=await response.text();throw new Error('Terrain elevation service error (HTTP '+response.status+'): '+detail.slice(0,220));}
+     if(!response.ok){
+      const retryAfter=Number(response.headers.get('Retry-After'))||0;
+      const detail=await response.text();
+      const error=new Error('Terrain elevation service error (HTTP '+response.status+'): '+detail.slice(0,180));
+      error.retryAfter=retryAfter;error.status=response.status;throw error;
+     }
      const data=await response.json();
      if(data.status!=='OK'||!Array.isArray(data.results)||data.results.length!==batch.points.length)throw new Error(data.error||'The elevation service returned incomplete terrain data.');
      return data.results;
     }catch(error){
      lastError=error;
      if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
-     if(attempt===2)break;
-     $('coverageStatus').textContent='Terrain service is slow; retrying a batch ('+(attempt+1)+'/2)… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
-     await delay(700*(attempt+1));
+     const retryable=error.status===429||error.status>=500||error.name==='AbortError'||error instanceof TypeError;
+     if(!retryable||attempt===4)break;
+     const waitMs=error.retryAfter>0?Math.min(error.retryAfter*1000,60000):Math.min(2000*Math.pow(2,attempt),30000);
+     $('coverageStatus').textContent='Elevation provider is rate-limiting requests; waiting '+Math.ceil(waitMs/1000)+'s before retry '+(attempt+1)+'/4… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
+     await delay(waitMs);
     }finally{clearTimeout(timeout);}
    }
-   throw new Error(lastError&&lastError.name==='AbortError'?'Terrain elevation request timed out after 25 seconds. Please try again.':(lastError&&lastError.message)||'Terrain elevation request failed.');
+   throw new Error(lastError&&lastError.name==='AbortError'?'Terrain elevation request timed out after 30 seconds.':(lastError&&lastError.message)||'Terrain elevation request failed.');
   };
-  const worker=async()=>{
-   while(true){
-    const index=next++;
-    if(index>=batches.length)return;
-    if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
-    const batch=batches[index],results=await loadBatch(batch);
-    results.forEach((item,i)=>{values[batch.start+i]=Number.isFinite(item.elevation)?item.elevation:null});
-    completed+=batch.points.length;
-    $('coverageStatus').textContent='Retrieving terrain elevations… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
-   }
-  };
-  // Keep request pressure low; retry transient stalls instead of leaving progress frozen.
-  await Promise.all(Array.from({length:Math.min(3,batches.length)},()=>worker()));
+  // One request at a time prevents bursts against the public elevation provider.
+  for(const batch of batches){
+   if(values[batch.start]!==undefined)continue;
+   const results=await loadBatch(batch);
+   const batchValues=results.map(item=>Number.isFinite(item.elevation)?item.elevation:null);
+   batchValues.forEach((v,i)=>values[batch.start+i]=v);
+   if(batchValues.some(v=>v===null))throw new Error('Elevation data is missing for part of this area. Try a nearby transmitter location.');
+   try{localStorage.setItem(batchCacheKey(batch.start),JSON.stringify(batchValues));}catch(e){}
+   completed+=batch.points.length;
+   $('coverageStatus').textContent='Retrieving terrain elevations… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
+   await delay(350);
+  }
   if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
   if(values.some(v=>v===null))throw new Error('Elevation data is missing for part of this area. Try a nearby transmitter location.');
   try{localStorage.setItem(cacheKey,JSON.stringify(values));}catch(e){}
