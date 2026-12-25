@@ -578,24 +578,39 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   return [lat2*180/Math.PI,((lon2*180/Math.PI+540)%360)-180];
  }
  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- async function getCoverageElevations(points,runId){
-  const values=new Array(points.length);
-  for(let start=0;start<points.length;start+=96){
-   if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
-   const batch=points.slice(start,start+96);
-   $('coverageStatus').textContent='Retrieving USGS terrain elevations… '+Math.min(start+batch.length,points.length).toLocaleString()+' of '+points.length.toLocaleString()+' points';
-   const response=await fetch(SUPABASE_URL+'/functions/v1/terrain-elevation',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json','apikey':SUPABASE_ANON_KEY},
-    body:JSON.stringify({locations:batch.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)).join('|')})
-   });
-   if(!response.ok){const detail=await response.text();throw new Error('Terrain elevation service error (HTTP '+response.status+'): '+detail.slice(0,220));}
-   const data=await response.json();
-   if(data.status!=='OK'||!Array.isArray(data.results)||data.results.length!==batch.length)throw new Error(data.error||'The elevation service returned incomplete terrain data.');
-   data.results.forEach((item,i)=>{values[start+i]=Number.isFinite(item.elevation)?item.elevation:null});
-   if(start+96<points.length)await delay(1050);
-  }
+ const coverageTerrainCachePrefix='ingmrs_terrain_v3_';
+ function coverageTerrainCacheKey(tx,bearings,stepKm,maxKm){
+  return coverageTerrainCachePrefix+[tx.lat.toFixed(5),tx.lng.toFixed(5),bearings,stepKm,maxKm].join('_');
+ }
+ async function getCoverageElevations(points,runId,cacheKey){
+  let cached=null;
+  try{const raw=localStorage.getItem(cacheKey);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.length===points.length&&parsed.every(Number.isFinite))cached=parsed;}}catch(e){}
+  if(cached){$('coverageStatus').textContent='Using saved terrain profile…';return cached;}
+  const values=new Array(points.length),batches=[];
+  for(let start=0;start<points.length;start+=96)batches.push({start,points:points.slice(start,start+96)});
+  let next=0,completed=0;
+  const worker=async()=>{
+   while(true){
+    const index=next++;
+    if(index>=batches.length)return;
+    if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
+    const batch=batches[index],response=await fetch(SUPABASE_URL+'/functions/v1/terrain-elevation',{
+     method:'POST',
+     headers:{'Content-Type':'application/json','Accept':'application/json','apikey':SUPABASE_ANON_KEY},
+     body:JSON.stringify({locations:batch.points.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)).join('|')})
+    });
+    if(!response.ok){const detail=await response.text();throw new Error('Terrain elevation service error (HTTP '+response.status+'): '+detail.slice(0,220));}
+    const data=await response.json();
+    if(data.status!=='OK'||!Array.isArray(data.results)||data.results.length!==batch.points.length)throw new Error(data.error||'The elevation service returned incomplete terrain data.');
+    data.results.forEach((item,i)=>{values[batch.start+i]=Number.isFinite(item.elevation)?item.elevation:null});
+    completed+=batch.points.length;
+    $('coverageStatus').textContent='Retrieving terrain elevations… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
+   }
+  };
+  await Promise.all(Array.from({length:Math.min(8,batches.length)},()=>worker()));
+  if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
   if(values.some(v=>v===null))throw new Error('Elevation data is missing for part of this area. Try a nearby transmitter location.');
+  try{localStorage.setItem(cacheKey,JSON.stringify(values));}catch(e){}
   return values;
  }
  let itmEnginePromise=null;
@@ -612,17 +627,17 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   }
   return await itmEnginePromise;
  }
- function calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm){
+ function calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm,stepKm=0.5){
   const reach={strong:0,usable:0,fringe:0};
   const profileBuffer=itm.mod._malloc(122*8),outputPtr=itm.mod._malloc(8);
   if(!profileBuffer||!outputPtr)throw new Error('Unable to allocate memory for the ITM calculation.');
   try{
    for(let i=1;i<rayElev.length;i++){
-    const distanceKm=(i+1)*0.5;
+    const distanceKm=(i+1)*stepKm;
     if(distanceKm<1)continue;
     const profile=[txGround,...rayElev.slice(0,i+1)];
     itm.mod.HEAPF64.set(profile,profileBuffer/8);
-    const status=itm.run(txHeightM,rxHeightM,profileBuffer,profile.length,500,462.6,50,50,50,outputPtr);
+    const status=itm.run(txHeightM,rxHeightM,profileBuffer,profile.length,stepKm*1000,462.6,50,50,50,outputPtr);
     if(status!==0&&status!==1)throw new Error('NTIA ITM returned error code '+status+' for a '+distanceKm.toFixed(1)+' km terrain path.');
     const pathLossDb=itm.mod.HEAPF64[outputPtr/8];
     if(!Number.isFinite(pathLossDb))throw new Error('NTIA ITM returned an invalid path-loss value.');
@@ -637,42 +652,58 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   }
   return reach;
  }
+ function makeCoveragePoints(tx,bearings,stepKm,maxKm){
+  const distances=Array.from({length:Math.round(maxKm/stepKm)},(_,i)=>(i+1)*stepKm),points=[[tx.lat,tx.lng]];
+  for(let b=0;b<bearings;b++)for(const d of distances)points.push(destinationPoint(tx.lat,tx.lng,b*360/bearings,d));
+  return {distances,points};
+ }
+ function drawCoverageResult(tx,elevations,bearings,stepKm,txHeightM,rxHeightM,txDbm,itm,showStatus){
+  const distances=Math.round(60/stepKm),txGround=elevations[0],reachByBearing=[];
+  for(let b=0;b<bearings;b++){
+   const rayElev=elevations.slice(1+b*distances,1+(b+1)*distances);
+   reachByBearing.push(calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm,stepKm));
+   if(showStatus&&(b+1)%8===0)$('coverageStatus').textContent='Calculating Longley–Rice coverage… '+(b+1)+' of '+bearings+' directions';
+  }
+  const polygonFor=key=>reachByBearing.map((r,b)=>destinationPoint(tx.lat,tx.lng,b*360/bearings,r[key]));
+  const fringe=polygonFor('fringe'),usable=polygonFor('usable'),strong=polygonFor('strong');
+  if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The ITM model did not predict fringe-level reception within 60 km. Try different antenna heights or transmit power.');
+  coverageResults.clearLayers();
+  L.polygon(fringe,{color:'#ea580c',weight:2,opacity:1,fillColor:'#f97316',fillOpacity:.24}).addTo(coverageResults);
+  if(Math.max(...reachByBearing.map(r=>r.usable))>0)L.polygon(usable,{color:'#ca8a04',weight:2,opacity:1,fillColor:'#eab308',fillOpacity:.32}).addTo(coverageResults);
+  if(Math.max(...reachByBearing.map(r=>r.strong))>0)L.polygon(strong,{color:'#15803d',weight:2,opacity:1,fillColor:'#22c55e',fillOpacity:.38}).addTo(coverageResults);
+  coverageResults.addTo(coverageMap);
+  const maxReach=Math.max(...reachByBearing.map(r=>r.fringe));
+  const average=key=>reachByBearing.reduce((sum,r)=>sum+r[key],0)/bearings;
+  $('coverageCoordinates').textContent='Transmitter: '+tx.lat.toFixed(5)+', '+tx.lng.toFixed(5)+' · Ground elevation '+txGround.toFixed(0)+' m above sea level.';
+  return 'Strong avg '+average('strong').toFixed(1)+' km · Usable '+average('usable').toFixed(1)+' km · Fringe '+average('fringe').toFixed(1)+' km avg (max '+maxReach.toFixed(0)+' km)';
+ }
  $('coverageCalculate').onclick=async()=>{
   if(!coverageMarker){$('coverageStatus').textContent='Select a transmitter location on the map first.';return}
   const txHeight=Number($('coverageTxHeight').value),rxHeight=Number($('coverageRxHeight').value),watts=Number($('coveragePower').value);
   if(!(txHeight>0&&rxHeight>0&&watts>0)){$('coverageStatus').textContent='Enter valid positive antenna heights and transmit power.';return}
-  const runId=++coverageCalculationId;
-  coverageResults.clearLayers();
-  const tx=coverageMarker.getLatLng(),bearings=48,stepKm=0.5,maxKm=60,distances=Array.from({length:Math.round(maxKm/stepKm)},(_,i)=>(i+1)*stepKm);
+  const runId=++coverageCalculationId,tx=coverageMarker.getLatLng();
   const txHeightM=txHeight*0.3048,rxHeightM=rxHeight*0.3048,txDbm=30+10*Math.log10(watts);
-  const allPoints=[];
-  for(let b=0;b<bearings;b++){
-   for(const d of distances){const p=destinationPoint(tx.lat,tx.lng,b*360/bearings,d);allPoints.push(p)}
-  }
-  const requestPoints=[[tx.lat,tx.lng],...allPoints];
-  $('coverageCalculate').disabled=true;
-  $('coverageStatus').textContent='Loading the official NTIA Longley–Rice engine…';
+  coverageResults.clearLayers();$('coverageCalculate').disabled=true;
+  $('coverageStatus').textContent='Preparing fast Longley–Rice preview…';
   try{
-   const [elevations,itm]=await Promise.all([getCoverageElevations(requestPoints,runId),loadItmEngine()]);
+   const itm=await loadItmEngine();
    if(runId!==coverageCalculationId)return;
-   const txGround=elevations[0],reachByBearing=[];
-   for(let b=0;b<bearings;b++){
-    if(runId!==coverageCalculationId)return;
-    const rayElev=elevations.slice(1+b*distances.length,1+(b+1)*distances.length);
-    reachByBearing.push(calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm));
-    if((b+1)%6===0)$('coverageStatus').textContent='Running NTIA Longley–Rice point-to-point calculations… '+(b+1)+' of '+bearings+' directions';
-   }
-   const polygonFor=key=>reachByBearing.map((r,b)=>destinationPoint(tx.lat,tx.lng,b*360/bearings,r[key]));
-   const fringe=polygonFor('fringe'),usable=polygonFor('usable'),strong=polygonFor('strong');
-   if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The ITM model did not predict fringe-level reception within 60 km. Try different antenna heights or transmit power.');
-   L.polygon(fringe,{color:'#ea580c',weight:2,opacity:1,fillColor:'#f97316',fillOpacity:.24}).addTo(coverageResults);
-   if(Math.max(...reachByBearing.map(r=>r.usable))>0)L.polygon(usable,{color:'#ca8a04',weight:2,opacity:1,fillColor:'#eab308',fillOpacity:.32}).addTo(coverageResults);
-   if(Math.max(...reachByBearing.map(r=>r.strong))>0)L.polygon(strong,{color:'#15803d',weight:2,opacity:1,fillColor:'#22c55e',fillOpacity:.38}).addTo(coverageResults);
-   coverageResults.addTo(coverageMap);
-   const maxReach=Math.max(...reachByBearing.map(r=>r.fringe));
-   const average=key=>reachByBearing.reduce((sum,r)=>sum+r[key],0)/bearings;
-   $('coverageStatus').textContent='NTIA Longley–Rice estimate complete · Strong avg reach '+average('strong').toFixed(1)+' km · Usable '+average('usable').toFixed(1)+' km · Fringe '+average('fringe').toFixed(1)+' km average (max '+maxReach.toFixed(0)+' km).';
-   $('coverageCoordinates').textContent='Transmitter: '+tx.lat.toFixed(5)+', '+tx.lng.toFixed(5)+' · Ground elevation '+txGround.toFixed(0)+' m above sea level.';
+   // Fast first pass: 24 radial profiles at 1 km spacing. It is still the official ITM model.
+   const preview={bearings:24,stepKm:1,maxKm:60};
+   const previewGrid=makeCoveragePoints(tx,preview.bearings,preview.stepKm,preview.maxKm);
+   const previewKey=coverageTerrainCacheKey(tx,preview.bearings,preview.stepKm,preview.maxKm);
+   const previewElevations=await getCoverageElevations(previewGrid.points,runId,previewKey);
+   if(runId!==coverageCalculationId)return;
+   const previewSummary=drawCoverageResult(tx,previewElevations,preview.bearings,preview.stepKm,txHeightM,rxHeightM,txDbm,itm,false);
+   $('coverageStatus').textContent='Quick Longley–Rice preview shown · refining terrain detail… '+previewSummary;
+   // Full-resolution result: 48 radial profiles at the original 500 m spacing.
+   const detailed={bearings:48,stepKm:.5,maxKm:60};
+   const detailedGrid=makeCoveragePoints(tx,detailed.bearings,detailed.stepKm,detailed.maxKm);
+   const detailedKey=coverageTerrainCacheKey(tx,detailed.bearings,detailed.stepKm,detailed.maxKm);
+   const detailedElevations=await getCoverageElevations(detailedGrid.points,runId,detailedKey);
+   if(runId!==coverageCalculationId)return;
+   const summary=drawCoverageResult(tx,detailedElevations,detailed.bearings,detailed.stepKm,txHeightM,rxHeightM,txDbm,itm,false);
+   $('coverageStatus').textContent='Detailed NTIA Longley–Rice estimate complete · '+summary+'.';
   }catch(err){
    if(runId===coverageCalculationId)$('coverageStatus').textContent=err.message||'Longley–Rice calculation failed.';
   }finally{
