@@ -42,7 +42,7 @@ jobs:
             -s ENVIRONMENT=web,worker,node \
             -s ALLOW_MEMORY_GROWTH=1 \
             -s EXPORTED_FUNCTIONS='["_itm_path_loss","_malloc","_free"]' \
-            -s EXPORTED_RUNTIME_METHODS='["cwrap"]' \
+            -s EXPORTED_RUNTIME_METHODS='["cwrap","HEAPF64"]' \
             -s FILESYSTEM=0 \
             -o itm/itm_engine.js
 
