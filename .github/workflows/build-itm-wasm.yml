@@ -33,7 +33,7 @@ jobs:
       - name: Compile official NTIA ITM to WebAssembly
         run: |
           mkdir -p itm
-          em++ -O3 -std=c++17 \
+          em++ -O3 -std=c++17 -fdeclspec \
             -I/tmp/ntia-itm/include \
             /tmp/ntia-itm/src/*.cpp itm/itm_wrapper.cpp \
             -s WASM=1 \
