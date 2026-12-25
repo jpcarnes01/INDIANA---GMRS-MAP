@@ -636,11 +636,9 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   coverageResults.clearLayers();
   const tx=coverageMarker.getLatLng(),bearings=48,stepKm=0.5,maxKm=60,distances=Array.from({length:Math.round(maxKm/stepKm)},(_,i)=>(i+1)*stepKm);
   const txHeightM=txHeight*0.3048,rxHeightM=rxHeight*0.3048,txDbm=30+10*Math.log10(watts);
-  const pointGrid=[],allPoints=[];
+  const allPoints=[];
   for(let b=0;b<bearings;b++){
-   const ray=[];
-   for(const d of distances){const p=destinationPoint(tx.lat,tx.lng,b*360/bearings,d);ray.push(p);allPoints.push(p)}
-   pointGrid.push(ray);
+   for(const d of distances){const p=destinationPoint(tx.lat,tx.lng,b*360/bearings,d);allPoints.push(p)}
   }
   const requestPoints=[[tx.lat,tx.lng],...allPoints];
   $('coverageCalculate').disabled=true;
@@ -655,7 +653,7 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
    }
    const polygonFor=key=>reachByBearing.map((r,b)=>destinationPoint(tx.lat,tx.lng,b*360/bearings,r[key]));
    const fringe=polygonFor('fringe'),usable=polygonFor('usable'),strong=polygonFor('strong');
-   if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The selected settings did not produce a predicted fringe-level link within 30 km. Try a higher antenna or more transmit power.');
+   if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The selected settings did not produce a predicted fringe-level link within 60 km. Try a higher antenna or more transmit power.');
    L.polygon(fringe,{color:'#ea580c',weight:2,opacity:1,fillColor:'#f97316',fillOpacity:.24}).addTo(coverageResults);
    if(Math.max(...reachByBearing.map(r=>r.usable))>0)L.polygon(usable,{color:'#ca8a04',weight:2,opacity:1,fillColor:'#eab308',fillOpacity:.32}).addTo(coverageResults);
    if(Math.max(...reachByBearing.map(r=>r.strong))>0)L.polygon(strong,{color:'#15803d',weight:2,opacity:1,fillColor:'#22c55e',fillOpacity:.38}).addTo(coverageResults);
