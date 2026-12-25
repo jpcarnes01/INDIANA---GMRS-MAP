@@ -448,7 +448,8 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  <div class="net-card" style="background:#fff9e9;border-color:#ead9a7">
   <b>Coverage estimate disclaimer</b>
   <p class="net-muted">Coverage estimates are for planning purposes only and are not guarantees of communication. Actual range can vary significantly with terrain, hills, valleys, buildings, trees, weather, antenna height and placement, feed-line loss, and radio performance. The map must not be treated as proof that a radio link will work.</p>
-  <p class="net-muted">A complete estimate requires terrain elevation data and a validated radio-propagation calculation that accounts for Earth curvature and atmospheric refraction. This location and settings interface is being prepared; it does not yet calculate or display predicted coverage.</p>
+  <p class="net-muted">This map uses USGS 3DEP/NED elevation data and a terrain-screened radio-link calculation. It samples terrain along multiple directions, includes Earth curvature using a standard 4/3-Earth refraction assumption, evaluates first-Fresnel-zone obstruction, and estimates free-space path loss with a single-edge diffraction approximation. GMRS is modeled at 462.6 MHz with assumed 0 dBi antennas and 1 dB system loss.</p>
+  <p class="net-muted"><b>Model limitations:</b> This is a planning estimate, not a full NTIA Longley–Rice/ITM prediction. The public elevation service and terrain sampling resolution limit detail. Buildings, vegetation, antenna patterns, cable losses beyond the stated assumption, local interference, and actual receiver performance are not modeled. Weather-related fading is not predicted.</p>
  </div>
 </section>
 <section id="supportSection" class="net-panel">
@@ -561,12 +562,109 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
   }catch(err){$('coverageStatus').textContent=err.message||'Could not find that location.'}
  };
  $('coverageClear').onclick=()=>{
+  coverageCalculationId++;
+  coverageResults.clearLayers();
   if(coverageMarker){coverageMap.removeLayer(coverageMarker);coverageMarker=null}
+  $('coverageCalculate').disabled=false;
   $('coverageCoordinates').textContent='No transmitter location selected. Tap the map to place it.';
-  $('coverageStatus').textContent='Location cleared.';
+  $('coverageStatus').textContent='Location and coverage cleared.';
  };
- $('coverageCalculate').onclick=()=>{
-  $('coverageStatus').textContent='The terrain-propagation engine is not connected yet. No coverage area will be drawn until elevation data, Earth-curvature handling, and the radio model are implemented and validated.';
+ const coverageResults=L.layerGroup();
+ let coverageCalculationId=0;
+ function destinationPoint(lat,lng,bearingDeg,distanceKm){
+  const R=6371.0088,br=bearingDeg*Math.PI/180,dr=distanceKm/R,lat1=lat*Math.PI/180,lon1=lng*Math.PI/180;
+  const lat2=Math.asin(Math.sin(lat1)*Math.cos(dr)+Math.cos(lat1)*Math.sin(dr)*Math.cos(br));
+  const lon2=lon1+Math.atan2(Math.sin(br)*Math.sin(dr)*Math.cos(lat1),Math.cos(dr)-Math.sin(lat1)*Math.sin(lat2));
+  return [lat2*180/Math.PI,((lon2*180/Math.PI+540)%360)-180];
+ }
+ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ async function getCoverageElevations(points,runId){
+  const values=new Array(points.length);
+  for(let start=0;start<points.length;start+=96){
+   if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
+   const batch=points.slice(start,start+96);
+   $('coverageStatus').textContent='Retrieving USGS terrain elevations… '+Math.min(start+batch.length,points.length).toLocaleString()+' of '+points.length.toLocaleString()+' points';
+   const response=await fetch('https://api.opentopodata.org/v1/ned10m',{
+    method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({locations:batch.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)).join('|'),interpolation:'bilinear'})
+   });
+   if(!response.ok)throw new Error('The elevation service returned HTTP '+response.status+'. Please try again later.');
+   const data=await response.json();
+   if(data.status!=='OK'||!Array.isArray(data.results)||data.results.length!==batch.length)throw new Error(data.error||'The elevation service returned incomplete terrain data.');
+   data.results.forEach((item,i)=>{values[start+i]=Number.isFinite(item.elevation)?item.elevation:null});
+   if(start+96<points.length)await delay(1050);
+  }
+  if(values.some(v=>v===null))throw new Error('Elevation data is missing for part of this area. Try a nearby transmitter location.');
+  return values;
+ }
+ function knifeEdgeLoss(v){
+  if(v<=-0.78)return 0;
+  return 6.9+20*Math.log10(Math.sqrt((v-0.1)*(v-0.1)+1)+v-0.1);
+ }
+ function calculateRayReach(elevations,txGround,txHeightM,rxHeightM,txDbm,distancesKm){
+  const reach={strong:0,usable:0,fringe:0},frequencyMHz=462.6,lambda=299792458/(frequencyMHz*1e6),effectiveEarthM=(6371008.8*4/3);
+  for(let i=0;i<distancesKm.length;i++){
+   const D=distancesKm[i]*1000,rxGround=elevations[i],txAmsl=txGround+txHeightM,rxAmsl=rxGround+rxHeightM;
+   let worstV=-Infinity;
+   for(let j=0;j<i;j++){
+    const d1=distancesKm[j]*1000,d2=D-d1;
+    if(d2<=0)continue;
+    const line=txAmsl+(rxAmsl-txAmsl)*(d1/D);
+    const earthBulge=(d1*d2)/(2*effectiveEarthM);
+    const fresnel=Math.sqrt(lambda*d1*d2/D);
+    const v=(elevations[j]+earthBulge-line)*Math.sqrt((2*D)/(lambda*d1*d2));
+    worstV=Math.max(worstV,v);
+   }
+   const diffraction=Number.isFinite(worstV)?knifeEdgeLoss(worstV):0;
+   const fspl=32.44+20*Math.log10(frequencyMHz)+20*Math.log10(distancesKm[i]);
+   const received=txDbm-fspl-diffraction-1.0;
+   if(received>=-85)reach.strong=distancesKm[i];
+   if(received>=-100)reach.usable=distancesKm[i];
+   if(received>=-110)reach.fringe=distancesKm[i];
+  }
+  return reach;
+ }
+ $('coverageCalculate').onclick=async()=>{
+  if(!coverageMarker){$('coverageStatus').textContent='Select a transmitter location on the map first.';return}
+  const txHeight=Number($('coverageTxHeight').value),rxHeight=Number($('coverageRxHeight').value),watts=Number($('coveragePower').value);
+  if(!(txHeight>0&&rxHeight>0&&watts>0)){$('coverageStatus').textContent='Enter valid positive antenna heights and transmit power.';return}
+  const runId=++coverageCalculationId;
+  coverageResults.clearLayers();
+  const tx=coverageMarker.getLatLng(),bearings=48,stepKm=1,maxKm=30,distances=Array.from({length:maxKm/stepKm},(_,i)=>(i+1)*stepKm);
+  const txHeightM=txHeight*0.3048,rxHeightM=rxHeight*0.3048,txDbm=30+10*Math.log10(watts);
+  const pointGrid=[],allPoints=[];
+  for(let b=0;b<bearings;b++){
+   const ray=[];
+   for(const d of distances){const p=destinationPoint(tx.lat,tx.lng,b*360/bearings,d);ray.push(p);allPoints.push(p)}
+   pointGrid.push(ray);
+  }
+  const requestPoints=[[tx.lat,tx.lng],...allPoints];
+  $('coverageCalculate').disabled=true;
+  $('coverageStatus').textContent='Preparing terrain profiles…';
+  try{
+   const elevations=await getCoverageElevations(requestPoints,runId);
+   if(runId!==coverageCalculationId)return;
+   const txGround=elevations[0],reachByBearing=[];
+   for(let b=0;b<bearings;b++){
+    const rayElev=elevations.slice(1+b*distances.length,1+(b+1)*distances.length);
+    reachByBearing.push(calculateRayReach(rayElev,txGround,txHeightM,rxHeightM,txDbm,distances));
+   }
+   const polygonFor=key=>reachByBearing.map((r,b)=>destinationPoint(tx.lat,tx.lng,b*360/bearings,r[key]));
+   const fringe=polygonFor('fringe'),usable=polygonFor('usable'),strong=polygonFor('strong');
+   if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The selected settings did not produce a predicted fringe-level link within 30 km. Try a higher antenna or more transmit power.');
+   L.polygon(fringe,{color:'#f97316',weight:1,opacity:.9,fillColor:'#f97316',fillOpacity:.20}).addTo(coverageResults);
+   if(Math.max(...reachByBearing.map(r=>r.usable))>0)L.polygon(usable,{color:'#eab308',weight:1,opacity:.9,fillColor:'#eab308',fillOpacity:.24}).addTo(coverageResults);
+   if(Math.max(...reachByBearing.map(r=>r.strong))>0)L.polygon(strong,{color:'#22c55e',weight:1,opacity:.95,fillColor:'#22c55e',fillOpacity:.28}).addTo(coverageResults);
+   coverageResults.addTo(coverageMap);
+   const maxReach=Math.max(...reachByBearing.map(r=>r.fringe));
+   const average=key=>reachByBearing.reduce((sum,r)=>sum+r[key],0)/bearings;
+   $('coverageStatus').textContent='Terrain estimate complete · Strong avg reach '+average('strong').toFixed(1)+' km · Usable '+average('usable').toFixed(1)+' km · Fringe '+average('fringe').toFixed(1)+' km average (max '+maxReach.toFixed(0)+' km).';
+   $('coverageCoordinates').textContent='Transmitter: '+tx.lat.toFixed(5)+', '+tx.lng.toFixed(5)+' · Ground elevation '+txGround.toFixed(0)+' m above sea level.';
+  }catch(err){
+   if(runId===coverageCalculationId)$('coverageStatus').textContent=err.message||'Coverage calculation failed.';
+  }finally{
+   if(runId===coverageCalculationId)$('coverageCalculate').disabled=false;
+  }
  };
  function activateTab(tab){
   mapSection.classList.toggle('hidden',tab!=='showMap');
