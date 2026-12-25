@@ -213,12 +213,6 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  #weeklyScheduleGrid .schedule-expand-indicator{grid-column:2!important;grid-row:2 / span 2!important;align-self:center!important;justify-self:end!important}
 }
 </style>
-<style id="coverage-tab-style">
-#coverageSection .net-field input,#coverageSection .net-field select{width:100%;min-width:0;padding:10px;border:1px solid #cbd7cd;border-radius:8px;font:inherit}
-#coverageSection #coverageMap{width:100%;max-width:none}
-#coverageSection .net-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#coverageSection #coverageStatus{flex:1 1 220px}
-@media(max-width:600px){#coverageSection #coverageMap{height:52vh!important;min-height:320px!important}}
 </style>
 </head><body>
 <header class="brand-banner">
@@ -274,7 +268,7 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  border-color:#145c2e!important;
 }
 </style>
-<div class="net-nav"><button id="showMap" class="active" type="button">IN GMRS Map</button><button id="showRepeaters" type="button">IN Repeaters</button><button id="showSchedules" type="button">Net Schedule</button><button id="showNet" type="button">Net Logger</button><button id="showCoverage" type="button">Repeater Coverage</button><button id="showSupport" type="button">Support INgmrsMAP</button></div><section id="mapSection">
+<div class="net-nav"><button id="showMap" class="active" type="button">IN GMRS Map</button><button id="showRepeaters" type="button">IN Repeaters</button><button id="showSchedules" type="button">Net Schedule</button><button id="showNet" type="button">Net Logger</button><button id="showSupport" type="button">Support INgmrsMAP</button></div><section id="mapSection">
 <div class="toolbar">
  <div class="search-row">
   <div class="search-criteria-field"><label for="searchBy">Search field <span class="required-asterisk" aria-hidden="true">*</span></label><select id="searchBy" aria-label="Search criteria" required><option value="">Select search criteria…</option><option value="call_sign">Call Sign</option><option value="name">Licensee Name</option><option value="county">County</option><option value="zip">ZIP Code</option><option value="city">City</option></select></div>
@@ -419,39 +413,6 @@ body{max-width:1280px;margin:0 auto;background:#e9eee9;box-shadow:0 0 28px #1525
  </div>
 </section>
 
-<section id="coverageSection" class="net-panel">
- <h2>GMRS Repeater Coverage</h2>
- <p class="net-muted">Explore a transmitter location and configure a preliminary coverage study. Choose a location by searching or tapping the map.</p>
- <div class="net-card">
-  <h3>Radio and antenna settings</h3>
-  <div class="net-grid">
-   <div class="net-field"><label for="coverageRadioType">Radio type</label><select id="coverageRadioType"><option value="repeater">Repeater</option><option value="handheld">Handheld</option></select></div>
-   <div class="net-field"><label for="coveragePower">Transmit power</label><select id="coveragePower"><option value="0.5">0.5 watts</option><option value="2">2 watts</option><option value="5" selected>5 watts</option><option value="10">10 watts</option><option value="20">20 watts</option><option value="50">50 watts</option></select></div>
-   <div class="net-field"><label for="coverageTxHeight">Transmitting antenna height (feet AGL)</label><input id="coverageTxHeight" type="number" min="1" max="500" step="1" value="30"></div>
-   <div class="net-field"><label for="coverageRxHeight">Receiving antenna height (feet AGL)</label><input id="coverageRxHeight" type="number" min="1" max="200" step="1" value="6"></div>
-   <div class="net-field"><label for="coverageSearch">Find transmitter location</label><input id="coverageSearch" type="search" placeholder="Street address, city, or ZIP code"></div>
-   <div class="net-field" style="align-self:end"><button class="net-btn" id="coverageFind" type="button">Find location</button></div>
-  </div>
-  <p class="net-muted" id="coverageCoordinates" aria-live="polite">No transmitter location selected. Tap the map to place it.</p>
- </div>
- <div class="net-card">
-  <h3>Select transmitter location</h3>
-  <div id="coverageMap" role="application" aria-label="Map for selecting transmitter location" style="height:55vh;min-height:340px;border:1px solid #dce5de;border-radius:10px;overflow:hidden"></div>
-  <div class="net-actions" style="margin-top:12px"><button class="net-btn" id="coverageCalculate" type="button">Calculate coverage</button><button class="net-btn secondary" id="coverageClear" type="button">Clear location</button><span id="coverageStatus" class="net-status" aria-live="polite">Select a transmitter location to begin.</span></div>
- </div>
- <div class="net-card">
-  <h3>Signal strength guide</h3>
-  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#22c55e;margin-right:7px"></span><b>Strong (green)</b> — strongest predicted signal</p>
-  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#eab308;margin-right:7px"></span><b>Usable (yellow)</b> — weaker signal; some static may be present</p>
-  <p><span style="display:inline-block;width:13px;height:13px;border-radius:3px;background:#f97316;margin-right:7px"></span><b>Fringe (orange)</b> — weak, intermittent reception</p>
- </div>
- <div class="net-card" style="background:#fff9e9;border-color:#ead9a7">
-  <b>Coverage estimate disclaimer</b>
-  <p class="net-muted">Coverage estimates are for planning purposes only and are not guarantees of communication. Actual range can vary significantly with terrain, hills, valleys, buildings, trees, weather, antenna height and placement, feed-line loss, and radio performance. The map must not be treated as proof that a radio link will work.</p>
-  <p class="net-muted">This map uses the official NTIA ITS Longley–Rice Irregular Terrain Model (ITM) point-to-point engine, compiled to WebAssembly. It evaluates terrain elevation profiles from the transmitter to locations in 48 directions, with 500-meter profile spacing, and includes the model's terrain irregularity, diffraction, troposcatter, atmospheric refraction, and effective-Earth treatment. The calculation uses 462.6 MHz, vertical polarization, continental-temperate climate, and the selected transmit and receive antenna heights.</p>
-  <p class="net-muted"><b>Model assumptions and limitations:</b> ITM uses median time/location/situation variability (50% each), surface refractivity 314 N-units, average-ground permittivity 15 and conductivity 0.005 S/m. The map converts predicted path loss into illustrative strong, usable, and fringe bands using assumed receiver thresholds of -95, -110, and -120 dBm. Antenna gains are assumed 0 dBi and feeder losses are not included. Buildings, vegetation, local interference, antenna patterns, and actual receiver performance are not modeled. This is a planning estimate, not a guarantee of coverage.</p>
- </div>
-</section>
 <section id="supportSection" class="net-panel">
  <h2>Support INgmrsMAP</h2>
  <p class="net-muted">If INgmrsMAP has been useful to you, a voluntary contribution helps support the time and effort that go into building and maintaining this community resource. Thank you for helping keep it available to everyone!</p>
@@ -524,246 +485,23 @@ document.getElementById('downloadSearchResults').addEventListener('click',()=>{i
  const toolbar=document.querySelector('.toolbar'), stats=document.querySelector('.stats'), map=document.getElementById('map'), note=document.querySelector('.note');
  const searchResults=document.getElementById('searchResults');
  [toolbar,stats,map,searchResults,note].forEach(el=>{if(el)mapSection.appendChild(el)});
- const scheduleSection=$('scheduleSection'),supportSection=$('supportSection'),coverageSection=$('coverageSection');
- let coverageMap=null,coverageMarker=null,coverageMapInitialized=false;
- function initCoverageMap(){
-  if(coverageMapInitialized){coverageMap.invalidateSize();return}
-  if(!window.L||!$('coverageMap'))return;
-  coverageMap=L.map('coverageMap').setView([39.9,-86.2],8);
-  const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
-  const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap (CC-BY-SA)'});
-  street.addTo(coverageMap);
-  L.control.layers({'Street map':street,'Topographic map':topo}).addTo(coverageMap);
-  coverageMap.on('click',e=>setCoveragePoint(e.latlng.lat,e.latlng.lng));
-  coverageMapInitialized=true;
-  setTimeout(()=>coverageMap.invalidateSize(),100);
- }
- function setCoveragePoint(lat,lng){
-  if(!coverageMap)return;
-  if(coverageMarker)coverageMarker.setLatLng([lat,lng]);
-  else coverageMarker=L.marker([lat,lng],{draggable:true}).addTo(coverageMap).on('dragend',e=>{const p=e.target.getLatLng();setCoveragePoint(p.lat,p.lng)});
-  $('coverageCoordinates').textContent='Transmitter location: '+lat.toFixed(5)+', '+lng.toFixed(5)+' (marker can be dragged)';
-  coverageCalculationId++;coverageResults.clearLayers();$('coverageCalculate').disabled=false;$('coverageStatus').textContent='Location selected. Ready to calculate terrain-aware coverage.';
- }
- $('coverageFind').onclick=async()=>{
-  const q=$('coverageSearch').value.trim();
-  if(!q){$('coverageStatus').textContent='Enter an address, city, or ZIP code first.';return}
-  $('coverageStatus').textContent='Searching for location…';
-  try{
-   const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+', Indiana, USA');
-   const response=await fetch(url,{headers:{'Accept':'application/json'}});
-   if(!response.ok)throw new Error('Location search unavailable');
-   const found=await response.json();
-   if(!found.length)throw new Error('No matching location found. Try a nearby city or ZIP code.');
-   const lat=Number(found[0].lat),lng=Number(found[0].lon);
-   if(!Number.isFinite(lat)||!Number.isFinite(lng))throw new Error('The location result was invalid.');
-   initCoverageMap();coverageMap.setView([lat,lng],14);setCoveragePoint(lat,lng);
-   $('coverageStatus').textContent='Location found. Confirm the marker position on the map.';
-  }catch(err){$('coverageStatus').textContent=err.message||'Could not find that location.'}
- };
- $('coverageClear').onclick=()=>{
-  coverageCalculationId++;
-  coverageResults.clearLayers();
-  if(coverageMarker){coverageMap.removeLayer(coverageMarker);coverageMarker=null}
-  $('coverageCalculate').disabled=false;
-  $('coverageCoordinates').textContent='No transmitter location selected. Tap the map to place it.';
-  $('coverageStatus').textContent='Location and coverage cleared.';
- };
- const coverageResults=L.layerGroup();
- let coverageCalculationId=0;
- function destinationPoint(lat,lng,bearingDeg,distanceKm){
-  const R=6371.0088,br=bearingDeg*Math.PI/180,dr=distanceKm/R,lat1=lat*Math.PI/180,lon1=lng*Math.PI/180;
-  const lat2=Math.asin(Math.sin(lat1)*Math.cos(dr)+Math.cos(lat1)*Math.sin(dr)*Math.cos(br));
-  const lon2=lon1+Math.atan2(Math.sin(br)*Math.sin(dr)*Math.cos(lat1),Math.cos(dr)-Math.sin(lat1)*Math.sin(lat2));
-  return [lat2*180/Math.PI,((lon2*180/Math.PI+540)%360)-180];
- }
- const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const coverageTerrainCachePrefix='ingmrs_terrain_v3_';
- function coverageTerrainCacheKey(tx,bearings,stepKm,maxKm){
-  return coverageTerrainCachePrefix+[tx.lat.toFixed(6),tx.lng.toFixed(6),bearings,stepKm,maxKm].join('_');
- }
- async function getCoverageElevations(points,runId,cacheKey){
-  let cached=null;
-  try{const raw=localStorage.getItem(cacheKey);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.length===points.length&&parsed.every(Number.isFinite))cached=parsed;}}catch(e){}
-  if(cached){$('coverageStatus').textContent='Using saved terrain profile…';return cached;}
-  const values=new Array(points.length),batches=[];
-  for(let start=0;start<points.length;start+=100)batches.push({start,points:points.slice(start,start+100)});
-  let completed=0;
-  const batchCacheKey=(start)=>cacheKey+'_batch_'+start;
-  for(const batch of batches){
-   let saved=null;
-   try{const raw=localStorage.getItem(batchCacheKey(batch.start));if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed)&&parsed.length===batch.points.length&&parsed.every(Number.isFinite))saved=parsed;}}catch(e){}
-   if(saved){saved.forEach((v,i)=>values[batch.start+i]=v);completed+=batch.points.length;}
-  }
-  $('coverageStatus').textContent='Retrieving terrain elevations… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
-  const loadBatch=async batch=>{
-   let lastError=null;
-   for(let attempt=0;attempt<5;attempt++){
-    if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
-    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),30000);
-    try{
-     const response=await fetch(SUPABASE_URL+'/functions/v1/terrain-elevation',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json','apikey':SUPABASE_ANON_KEY},
-      body:JSON.stringify({locations:batch.points.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)).join('|')}),
-      signal:controller.signal
-     });
-     if(!response.ok){
-      const retryAfter=Number(response.headers.get('Retry-After'))||0;
-      const detail=await response.text();
-      const error=new Error('Terrain elevation service error (HTTP '+response.status+'): '+detail.slice(0,180));
-      error.retryAfter=retryAfter;error.status=response.status;throw error;
-     }
-     const data=await response.json();
-     if(data.status!=='OK'||!Array.isArray(data.results)||data.results.length!==batch.points.length)throw new Error(data.error||'The elevation service returned incomplete terrain data.');
-     return data.results;
-    }catch(error){
-     lastError=error;
-     if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
-     const retryable=error.status===429||error.status>=500||error.name==='AbortError'||error instanceof TypeError;
-     if(!retryable||attempt===4)break;
-     const waitMs=error.retryAfter>0?Math.min(error.retryAfter*1000,60000):Math.min(2000*Math.pow(2,attempt),30000);
-     $('coverageStatus').textContent='Elevation provider is rate-limiting requests; waiting '+Math.ceil(waitMs/1000)+'s before retry '+(attempt+1)+'/4… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
-     await delay(waitMs);
-    }finally{clearTimeout(timeout);}
-   }
-   throw new Error(lastError&&lastError.name==='AbortError'?'Terrain elevation request timed out after 30 seconds.':(lastError&&lastError.message)||'Terrain elevation request failed.');
-  };
-  // One request at a time prevents bursts against the public elevation provider.
-  for(const batch of batches){
-   if(values[batch.start]!==undefined)continue;
-   const results=await loadBatch(batch);
-   const batchValues=results.map(item=>Number.isFinite(item.elevation)?item.elevation:null);
-   batchValues.forEach((v,i)=>values[batch.start+i]=v);
-   if(batchValues.some(v=>v===null))throw new Error('Elevation data is missing for part of this area. Try a nearby transmitter location.');
-   try{localStorage.setItem(batchCacheKey(batch.start),JSON.stringify(batchValues));}catch(e){}
-   completed+=batch.points.length;
-   $('coverageStatus').textContent='Retrieving terrain elevations… '+completed.toLocaleString()+' of '+points.length.toLocaleString()+' points';
-   await delay(350);
-  }
-  if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
-  if(values.some(v=>v===null))throw new Error('Elevation data is missing for part of this area. Try a nearby transmitter location.');
-  try{localStorage.setItem(cacheKey,JSON.stringify(values));}catch(e){}
-  return values;
- }
- let itmEnginePromise=null;
- async function loadItmEngine(){
-  if(!itmEnginePromise){
-   itmEnginePromise=(async()=>{
-    const moduleUrl=new URL('./itm/itm_engine.js',document.baseURI).href;
-    const imported=await import(moduleUrl);
-    const createModule=imported.default;
-    if(typeof createModule!=='function')throw new Error('The NTIA ITM WebAssembly module is not available yet. Wait for the engine build to finish, then refresh.');
-    const mod=await createModule({locateFile:(path)=>new URL('./itm/'+path,document.baseURI).href});
-    return {mod,run:mod.cwrap('itm_path_loss','number',['number','number','number','number','number','number','number','number','number','number'])};
-   })().catch(err=>{itmEnginePromise=null;throw err});
-  }
-  return await itmEnginePromise;
- }
- function calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm,stepKm=0.5){
-  const reach={strong:0,usable:0,fringe:0};
-  const profileBuffer=itm.mod._malloc(122*8),outputPtr=itm.mod._malloc(8);
-  if(!profileBuffer||!outputPtr)throw new Error('Unable to allocate memory for the ITM calculation.');
-  try{
-   for(let i=1;i<rayElev.length;i++){
-    const distanceKm=(i+1)*stepKm;
-    if(distanceKm<1)continue;
-    const profile=[txGround,...rayElev.slice(0,i+1)];
-    itm.mod.HEAPF64.set(profile,profileBuffer/8);
-    const status=itm.run(txHeightM,rxHeightM,profileBuffer,profile.length,stepKm*1000,462.6,50,50,50,outputPtr);
-    if(status!==0&&status!==1)throw new Error('NTIA ITM returned error code '+status+' for a '+distanceKm.toFixed(1)+' km terrain path.');
-    const pathLossDb=itm.mod.HEAPF64[outputPtr/8];
-    if(!Number.isFinite(pathLossDb))throw new Error('NTIA ITM returned an invalid path-loss value.');
-    const receivedDbm=txDbm-pathLossDb;
-    if(receivedDbm>=-95)reach.strong=distanceKm;
-    if(receivedDbm>=-110)reach.usable=distanceKm;
-    if(receivedDbm>=-120)reach.fringe=distanceKm;
-   }
-  }finally{
-   itm.mod._free(profileBuffer);
-   itm.mod._free(outputPtr);
-  }
-  return reach;
- }
- function makeCoveragePoints(tx,bearings,stepKm,maxKm){
-  const distances=Array.from({length:Math.round(maxKm/stepKm)},(_,i)=>(i+1)*stepKm),points=[[tx.lat,tx.lng]];
-  for(let b=0;b<bearings;b++)for(const d of distances)points.push(destinationPoint(tx.lat,tx.lng,b*360/bearings,d));
-  return {distances,points};
- }
- async function drawCoverageResult(tx,elevations,bearings,stepKm,txHeightM,rxHeightM,txDbm,itm,runId,showStatus){
-  const distances=Math.round(60/stepKm),txGround=elevations[0],reachByBearing=[];
-  for(let b=0;b<bearings;b++){
-   if(runId!==coverageCalculationId)throw new Error('Calculation cancelled.');
-   const rayElev=elevations.slice(1+b*distances,1+(b+1)*distances);
-   reachByBearing.push(calculateItmRay(rayElev,txGround,txHeightM,rxHeightM,txDbm,itm,stepKm));
-   if(showStatus&&(b+1)%8===0)$('coverageStatus').textContent='Calculating Longley–Rice coverage… '+(b+1)+' of '+bearings+' directions';
-   if((b+1)%2===0)await new Promise(resolve=>setTimeout(resolve,0));
-  }
-  const polygonFor=key=>reachByBearing.map((r,b)=>destinationPoint(tx.lat,tx.lng,b*360/bearings,r[key]));
-  const fringe=polygonFor('fringe'),usable=polygonFor('usable'),strong=polygonFor('strong');
-  if(Math.max(...reachByBearing.map(r=>r.fringe))===0)throw new Error('The ITM model did not predict fringe-level reception within 60 km. Try different antenna heights or transmit power.');
-  coverageResults.clearLayers();
-  L.polygon(fringe,{color:'#ea580c',weight:2,opacity:1,fillColor:'#f97316',fillOpacity:.24}).addTo(coverageResults);
-  if(Math.max(...reachByBearing.map(r=>r.usable))>0)L.polygon(usable,{color:'#ca8a04',weight:2,opacity:1,fillColor:'#eab308',fillOpacity:.32}).addTo(coverageResults);
-  if(Math.max(...reachByBearing.map(r=>r.strong))>0)L.polygon(strong,{color:'#15803d',weight:2,opacity:1,fillColor:'#22c55e',fillOpacity:.38}).addTo(coverageResults);
-  coverageResults.addTo(coverageMap);
-  const maxReach=Math.max(...reachByBearing.map(r=>r.fringe));
-  const average=key=>reachByBearing.reduce((sum,r)=>sum+r[key],0)/bearings;
-  $('coverageCoordinates').textContent='Transmitter: '+tx.lat.toFixed(5)+', '+tx.lng.toFixed(5)+' · Ground elevation '+txGround.toFixed(0)+' m above sea level.';
-  return 'Strong avg '+average('strong').toFixed(1)+' km · Usable '+average('usable').toFixed(1)+' km · Fringe '+average('fringe').toFixed(1)+' km avg (max '+maxReach.toFixed(0)+' km)';
- }
- $('coverageCalculate').onclick=async()=>{
-  if(!coverageMarker){$('coverageStatus').textContent='Select a transmitter location on the map first.';return}
-  const txHeight=Number($('coverageTxHeight').value),rxHeight=Number($('coverageRxHeight').value),watts=Number($('coveragePower').value);
-  if(!(txHeight>0&&rxHeight>0&&watts>0)){$('coverageStatus').textContent='Enter valid positive antenna heights and transmit power.';return}
-  const runId=++coverageCalculationId,tx=coverageMarker.getLatLng();
-  const txHeightM=txHeight*0.3048,rxHeightM=rxHeight*0.3048,txDbm=30+10*Math.log10(watts);
-  coverageResults.clearLayers();$('coverageCalculate').disabled=true;
-  $('coverageStatus').textContent='Preparing fast Longley–Rice preview…';
-  try{
-   const itm=await loadItmEngine();
-   if(runId!==coverageCalculationId)return;
-   // Fast first pass: 24 radial profiles at 1 km spacing. It is still the official ITM model.
-   const preview={bearings:24,stepKm:1,maxKm:60};
-   const previewGrid=makeCoveragePoints(tx,preview.bearings,preview.stepKm,preview.maxKm);
-   const previewKey=coverageTerrainCacheKey(tx,preview.bearings,preview.stepKm,preview.maxKm);
-   const previewElevations=await getCoverageElevations(previewGrid.points,runId,previewKey);
-   if(runId!==coverageCalculationId)return;
-   const previewSummary=await drawCoverageResult(tx,previewElevations,preview.bearings,preview.stepKm,txHeightM,rxHeightM,txDbm,itm,runId,false);
-   $('coverageStatus').textContent='Quick Longley–Rice preview shown · refining terrain detail… '+previewSummary;
-   // Full-resolution result: 48 radial profiles at the original 500 m spacing.
-   const detailed={bearings:48,stepKm:.5,maxKm:60};
-   const detailedGrid=makeCoveragePoints(tx,detailed.bearings,detailed.stepKm,detailed.maxKm);
-   const detailedKey=coverageTerrainCacheKey(tx,detailed.bearings,detailed.stepKm,detailed.maxKm);
-   const detailedElevations=await getCoverageElevations(detailedGrid.points,runId,detailedKey);
-   if(runId!==coverageCalculationId)return;
-   const summary=await drawCoverageResult(tx,detailedElevations,detailed.bearings,detailed.stepKm,txHeightM,rxHeightM,txDbm,itm,runId,false);
-   $('coverageStatus').textContent='Detailed NTIA Longley–Rice estimate complete · '+summary+'.';
-  }catch(err){
-   if(runId===coverageCalculationId)$('coverageStatus').textContent=err.message||'Longley–Rice calculation failed.';
-  }finally{
-   if(runId===coverageCalculationId)$('coverageCalculate').disabled=false;
-  }
- };
- function activateTab(tab){
+ const scheduleSection=$('scheduleSection'),supportSection=$('supportSection');
+  function activateTab(tab){
   mapSection.classList.toggle('hidden',tab!=='showMap');
   netSection.classList.toggle('active',tab==='showNet');
   repeaterSection.classList.toggle('active',tab==='showRepeaters');
   scheduleSection.classList.toggle('active',tab==='showSchedules');
   supportSection.classList.toggle('active',tab==='showSupport');
-  coverageSection.classList.toggle('active',tab==='showCoverage');
-  ['showMap','showNet','showRepeaters','showSchedules','showCoverage','showSupport'].forEach(id=>$(id).classList.toggle('active',id===tab));
-  if(window.trackIngmrsEvent)window.trackIngmrsEvent('tab_click',{tab_name:({showMap:'IN GMRS Map',showNet:'Net Logger',showRepeaters:'IN Repeaters',showSchedules:'Net Schedule',showCoverage:'Repeater Coverage',showSupport:'Support INgmrsMAP'})[tab]||tab});
+  ['showMap','showNet','showRepeaters','showSchedules','showSupport'].forEach(id=>$(id).classList.toggle('active',id===tab));
+  if(window.trackIngmrsEvent)window.trackIngmrsEvent('tab_click',{tab_name:({showMap:'IN GMRS Map',showNet:'Net Logger',showRepeaters:'IN Repeaters',showSchedules:'Net Schedule',showSupport:'Support INgmrsMAP'})[tab]||tab});
   if(tab==='showMap')setTimeout(()=>map.invalidateSize(),50);
   if(tab==='showRepeaters')loadRepeaterDirectory();
   if(tab==='showSchedules'){initializeScheduleAuth();loadSchedules()}
-  if(tab==='showCoverage')setTimeout(()=>initCoverageMap(),80);
  }
  $('showMap').onclick=()=>activateTab('showMap');
  $('showNet').onclick=()=>activateTab('showNet');
  $('showRepeaters').onclick=()=>activateTab('showRepeaters');
  $('showSchedules').onclick=()=>activateTab('showSchedules');
- $('showCoverage').onclick=()=>activateTab('showCoverage');
  $('showSupport').onclick=()=>activateTab('showSupport');
  const SUPABASE_URL='https://emcwfsgmwpfejnwlkrse.supabase.co';
  const SUPABASE_ANON_KEY='sb_publishable_FgAA6_zwwKRcz_sZu_zkRA_rb6tJ9BS';
