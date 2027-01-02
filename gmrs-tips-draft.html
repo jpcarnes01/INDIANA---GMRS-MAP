@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMRS Tips — Frequency Guide Draft</title>
+<style>
+:root{color-scheme:light;--green:#176735;--blue:#12539a;--ink:#202522;--muted:#56615b}
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:850px;margin:0 auto;padding:24px 18px 48px}h1{font-size:clamp(1.8rem,4vw,2.5rem);margin:0 0 8px}h2{font-size:1.35rem;margin:0 0 6px}p{margin:8px 0 14px}.intro{color:var(--muted);max-width:68ch}
+.tip-section{background:#fff;border:1px solid #dce4de;border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 2px 8px #142b1810}
+.tip-section h2{margin-bottom:3px}.subtitle{font-weight:650;color:var(--muted);margin:0 0 8px}
+.diagram{display:block;width:min(100%,440px);height:auto;margin:12px auto 16px;border-radius:13px}
+.freq-table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}.freq-table th,.freq-table td{text-align:left;padding:8px 10px;border-bottom:1px solid #e6ebe7}.freq-table th{background:#f1f5f2}.freq-table td:first-child{font-weight:700;width:28%}
+.note{background:#f3f7f4;border-left:4px solid var(--green);padding:10px 12px;border-radius:7px}
+@media(max-width:520px){main{padding:18px 12px 36px}.tip-section{padding:14px}.freq-table th,.freq-table td{padding:7px 8px}}
+</style>
+</head>
+<body><main>
+<h1>GMRS Frequencies Explained</h1>
+<p class="intro">GMRS has 30 designated channel frequencies in the UHF band. The channels have different rules depending on whether you are talking directly to another radio or communicating through a repeater.</p>
+
+<section class="tip-section">
+<h2>Channels 1–7</h2><p class="subtitle">462 MHz Interstitial — low-power simplex</p>
+<p>These channels are for direct radio-to-radio communication. No repeater use is allowed. The maximum limit is 5 watts ERP.</p>
+<svg class="diagram" viewBox="0 0 440 230" role="img" aria-label="Two handheld radios communicating directly with each other in simplex mode">
+<rect x="2" y="2" width="436" height="226" rx="18" fill="#effbea" stroke="#16813b" stroke-width="4"/>
+<rect x="2" y="2" width="436" height="42" rx="15" fill="#08752d"/>
+<text x="220" y="30" text-anchor="middle" font-size="21" font-weight="800" fill="white">RADIO TO RADIO · SIMPLEX</text>
+<g fill="#26332b" stroke="#111" stroke-width="2"><rect x="55" y="83" width="62" height="108" rx="13"/><rect x="72" y="53" width="8" height="36" rx="4"/><rect x="323" y="83" width="62" height="108" rx="13"/><rect x="340" y="53" width="8" height="36" rx="4"/></g>
+<g fill="#bce5b5"><rect x="65" y="101" width="42" height="25" rx="4"/><rect x="333" y="101" width="42" height="25" rx="4"/></g>
+<g fill="#16813b"><path d="M145 106q30 30 0 60" fill="none" stroke="#16813b" stroke-width="6" stroke-linecap="round"/><path d="M165 94q48 42 0 84" fill="none" stroke="#16813b" stroke-width="6" stroke-linecap="round"/><path d="M295 106q-30 30 0 60" fill="none" stroke="#16813b" stroke-width="6" stroke-linecap="round"/><path d="M275 94q-48 42 0 84" fill="none" stroke="#16813b" stroke-width="6" stroke-linecap="round"/></g>
+<path d="M190 132h60m-12-10 12 10-12 10" fill="none" stroke="#08752d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="220" y="207" text-anchor="middle" font-size="14" font-weight="700" fill="#164d27">Talk directly — no repeater needed</text>
+</svg>
+<table class="freq-table"><thead><tr><th>Channel</th><th>Frequency</th></tr></thead><tbody>
+<tr><td>1</td><td>462.5625 MHz</td></tr><tr><td>2</td><td>462.5875 MHz</td></tr><tr><td>3</td><td>462.6125 MHz</td></tr><tr><td>4</td><td>462.6375 MHz</td></tr><tr><td>5</td><td>462.6625 MHz</td></tr><tr><td>6</td><td>462.6875 MHz</td></tr><tr><td>7</td><td>462.7125 MHz</td></tr>
+</tbody></table>
+</section>
+
+<section class="tip-section">
+<h2>Channels 8–14</h2><p class="subtitle">467 MHz Interstitial — handheld portable units only</p>
+<p>These channels are for very short-range communication using handheld portable radios. Mobile radios and base stations cannot transmit here. The maximum limit is 0.5 watt ERP.</p>
+<table class="freq-table"><thead><tr><th>Channel</th><th>Frequency</th></tr></thead><tbody>
+<tr><td>8</td><td>467.5625 MHz</td></tr><tr><td>9</td><td>467.5875 MHz</td></tr><tr><td>10</td><td>467.6125 MHz</td></tr><tr><td>11</td><td>467.6375 MHz</td></tr><tr><td>12</td><td>467.6625 MHz</td></tr><tr><td>13</td><td>467.6875 MHz</td></tr><tr><td>14</td><td>467.7125 MHz</td></tr>
+</tbody></table>
+</section>
+
+<section class="tip-section">
+<h2>Channels 15–22</h2><p class="subtitle">462 MHz Main — simplex and repeater outputs</p>
+<p>These frequencies can be used for direct radio-to-radio communication or as the output frequencies of GMRS repeaters. The maximum transmitter power for applicable station types is 50 watts.</p>
+<svg class="diagram" viewBox="0 0 440 230" role="img" aria-label="A handheld radio sends to a GMRS repeater, which retransmits to another radio">
+<rect x="2" y="2" width="436" height="226" rx="18" fill="#edf5ff" stroke="#1768b6" stroke-width="4"/>
+<rect x="2" y="2" width="436" height="42" rx="15" fill="#084b91"/>
+<text x="220" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="white">RADIO → REPEATER → RADIO</text>
+<g fill="#26333b" stroke="#111" stroke-width="2"><rect x="25" y="100" width="52" height="91" rx="11"/><rect x="40" y="70" width="7" height="35" rx="3"/><rect x="363" y="100" width="52" height="91" rx="11"/><rect x="378" y="70" width="7" height="35" rx="3"/></g>
+<g fill="#c4e0fa"><rect x="33" y="115" width="36" height="21" rx="3"/><rect x="371" y="115" width="36" height="21" rx="3"/></g>
+<path d="M88 143h70m-12-10 12 10-12 10M282 143h70m-12-10 12 10-12 10" fill="none" stroke="#1768b6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#173d60" stroke-width="5" fill="none" stroke-linejoin="round"><path d="M185 190 220 65l35 125M197 146h46M205 116h30M213 88h14M192 165l56-49M248 165l-56-49"/></g>
+<path d="M220 65V48" stroke="#173d60" stroke-width="4"/><circle cx="220" cy="47" r="5" fill="#1768b6"/>
+<rect x="177" y="193" width="86" height="24" rx="8" fill="#084b91"/><text x="220" y="210" text-anchor="middle" font-size="13" font-weight="800" fill="white">GMRS REPEATER</text>
+</svg>
+<table class="freq-table"><thead><tr><th>Channel</th><th>Frequency</th></tr></thead><tbody>
+<tr><td>15</td><td>462.5500 MHz</td></tr><tr><td>16</td><td>462.5750 MHz</td></tr><tr><td>17</td><td>462.6000 MHz</td></tr><tr><td>18</td><td>462.6250 MHz</td></tr><tr><td>19</td><td>462.6500 MHz</td></tr><tr><td>20</td><td>462.6750 MHz</td></tr><tr><td>21</td><td>462.7000 MHz</td></tr><tr><td>22</td><td>462.7250 MHz</td></tr>
+</tbody></table>
+</section>
+
+<section class="tip-section">
+<h2>Repeater Input Frequencies</h2><p class="subtitle">Channels 15R–22R — 467 MHz</p>
+<p>When you use a repeater, your radio transmits on one of these 467 MHz input frequencies. The repeater then retransmits your signal on its matching 462 MHz output frequency. The “R” identifies the repeater channel; a properly programmed radio handles the 5 MHz split automatically.</p>
+<table class="freq-table"><thead><tr><th>Channel</th><th>Transmit frequency</th></tr></thead><tbody>
+<tr><td>15R</td><td>467.5500 MHz</td></tr><tr><td>16R</td><td>467.5750 MHz</td></tr><tr><td>17R</td><td>467.6000 MHz</td></tr><tr><td>18R</td><td>467.6250 MHz</td></tr><tr><td>19R</td><td>467.6500 MHz</td></tr><tr><td>20R</td><td>467.6750 MHz</td></tr><tr><td>21R</td><td>467.7000 MHz</td></tr><tr><td>22R</td><td>467.7250 MHz</td></tr>
+</tbody></table>
+</section>
+<section class="tip-section"><h2>Quick definitions</h2>
+<p><strong>Simplex:</strong> Your radio communicates directly with another radio, without a repeater.</p>
+<p><strong>Repeater:</strong> A station receives your transmission and retransmits it, helping extend communication range.</p>
+<p><strong>ERP:</strong> Effective radiated power. It accounts for the antenna system, so it is not necessarily the same as the wattage printed on your radio.</p>
+<p class="note">A GMRS license does not mean every radio can transmit on every channel at any power level. Always use FCC-certified GMRS equipment and follow FCC Part 95, Subpart E.</p>
+</section>
+</main></body></html>
