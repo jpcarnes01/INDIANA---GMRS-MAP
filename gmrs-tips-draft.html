@@ -10,7 +10,7 @@
 main{max-width:850px;margin:0 auto;padding:24px 18px 48px}h1{font-size:clamp(1.8rem,4vw,2.5rem);margin:0 0 8px}h2{font-size:1.35rem;margin:0 0 6px}p{margin:8px 0 14px}.intro{color:var(--muted);max-width:68ch}
 .tip-section{background:#fff;border:1px solid #dce4de;border-radius:16px;padding:18px;margin:18px 0;box-shadow:0 2px 8px #142b1810}
 .tip-section h2{margin-bottom:3px}.subtitle{font-weight:650;color:var(--muted);margin:0 0 8px}
-.diagram{display:block;width:min(100%,440px);height:auto;margin:12px auto 16px;border-radius:13px}
+.diagram{display:block;width:min(100%,320px);height:auto;margin:12px auto 16px;border-radius:13px}
 .freq-table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}.freq-table th,.freq-table td{text-align:left;padding:8px 10px;border-bottom:1px solid #e6ebe7}.freq-table th{background:#f1f5f2}.freq-table td:first-child{font-weight:700;width:28%}
 .note{background:#f3f7f4;border-left:4px solid var(--green);padding:10px 12px;border-radius:7px}
 @media(max-width:520px){main{padding:18px 12px 36px}.tip-section{padding:14px}.freq-table th,.freq-table td{padding:7px 8px}}
@@ -18,7 +18,7 @@ main{max-width:850px;margin:0 auto;padding:24px 18px 48px}h1{font-size:clamp(1.8
 </head>
 <body><main>
 <h1>GMRS Frequencies Explained</h1>
-<p class="intro">GMRS has 30 designated channel frequencies in the UHF band. The channels have different rules depending on whether you are talking directly to another radio or communicating through a repeater.</p>
+<p class="intro">The General Mobile Radio Service (GMRS) is governed by the Federal Communications Commission (FCC) under 47 CFR Part 95, Subpart E. A GMRS license authorizes you and eligible family members to operate on 30 designated channel frequencies in the UHF band. Each channel has specific rules for equipment, power, and how it may be used.</p>
 
 <section class="tip-section">
 <h2>Channels 1–7</h2><p class="subtitle">462 MHz Interstitial — low-power simplex</p>
@@ -77,5 +77,79 @@ main{max-width:850px;margin:0 auto;padding:24px 18px 48px}h1{font-size:clamp(1.8
 <p><strong>Repeater:</strong> A station receives your transmission and retransmits it, helping extend communication range.</p>
 <p><strong>ERP:</strong> Effective radiated power. It accounts for the antenna system, so it is not necessarily the same as the wattage printed on your radio.</p>
 <p class="note">A GMRS license does not mean every radio can transmit on every channel at any power level. Always use FCC-certified GMRS equipment and follow FCC Part 95, Subpart E.</p>
+</section>
+
+<section class="tip-section">
+<h2>Understanding GMRS Repeaters</h2>
+<h3>What Is a Repeater?</h3>
+<p>A <strong>GMRS repeater</strong> is a radio station that receives your transmission and immediately retransmits it on a different frequency. Think of it as a middleman between two radios: your radio talks to the repeater, and the repeater rebroadcasts your message so other radios can hear it.</p>
+<p>Repeaters are often installed at elevated locations, such as towers or rooftops. Their height and antenna systems can help your signal travel much farther than a typical radio-to-radio transmission. Actual range depends on terrain, antenna height, equipment, and other conditions.</p>
+<h3>What Is a Repeater Offset?</h3>
+<p>When using a GMRS repeater, your radio transmits on one frequency and listens on another. The difference between those frequencies is called the <strong>offset</strong>. GMRS repeaters use a standard <strong>5 MHz split</strong>: your radio transmits 5 MHz higher than the repeater's output frequency.</p>
+<table class="freq-table"><thead><tr><th>Function</th><th>Example frequency</th></tr></thead><tbody>
+<tr><td>Your radio transmits</td><td>467.6500 MHz</td></tr><tr><td>Repeater transmits / your radio listens</td><td>462.6500 MHz</td></tr><tr><td>Offset</td><td>+5 MHz</td></tr>
+</tbody></table>
+<p class="note">When you select a properly programmed GMRS repeater channel, your radio normally handles the frequency split automatically.</p>
+<h3>What Are PL Tones?</h3>
+<p>A <strong>PL tone</strong> is an audio tone or digital code used to help a repeater decide which transmissions to let through. PL stands for <em>Private Line</em>, but the name is misleading: PL tones do <strong>not</strong> make conversations private. Other people can still hear transmissions if they are listening on the frequency.</p>
+<h3>1. CTCSS — Analog PL Tones</h3>
+<p><strong>CTCSS</strong> (Continuous Tone-Coded Squelch System) uses a low-frequency analog tone. It is usually shown as a number in hertz, such as 67.0, 100.0, or 141.3 Hz. Many radio users simply call this a PL tone.</p>
+<h3>2. DCS — Digital Coded Squelch</h3>
+<p><strong>DCS</strong> (Digital Coded Squelch) uses a repeating digital code instead of an analog tone. It is usually shown as a three-digit number, such as 023, 047, or 125. You may also see the older term <strong>DPL</strong> used for this type of code.</p>
+<h3>Transmit Tone vs. Receive Tone</h3>
+<ul>
+<li><strong>Transmit tone (TX):</strong> The tone or code your radio sends to the repeater. It must match the repeater's required access tone.</li>
+<li><strong>Receive tone (RX):</strong> The tone or code your radio listens for before opening its speaker. This can help filter what you hear.</li>
+</ul>
+<p>Many repeaters require a transmit tone but do not require a receive tone. Others use both. Always check the repeater's published settings.</p>
+<table class="freq-table"><thead><tr><th>Setting</th><th>What it means</th></tr></thead><tbody>
+<tr><td>Frequency</td><td>Where your radio communicates</td></tr><tr><td>Offset</td><td>Separates repeater input and output frequencies</td></tr><tr><td>CTCSS</td><td>Analog access tone</td></tr><tr><td>DCS</td><td>Digital access code</td></tr><tr><td>TX tone</td><td>Sent by your radio</td></tr><tr><td>RX tone</td><td>Used by your radio to filter received signals</td></tr>
+</tbody></table>
+<p class="note"><strong>Beginner tip:</strong> If you can hear a repeater but it does not respond when you transmit, check the repeater frequency, offset, and transmit tone settings. Also make sure the repeater is available and that your radio is within range.</p>
+</section>
+
+<section class="tip-section">
+<h2>Nets Explained</h2>
+<h3>What Is a GMRS Net?</h3>
+<p>A <strong>GMRS net</strong> is a scheduled radio meeting where GMRS operators get together over a repeater to talk, practice, and stay connected with other radio users. Most nets take place once a week at a scheduled day and time.</p>
+<h3>Why Do We Have Nets?</h3>
+<ul>
+<li><strong>Test your equipment:</strong> Make sure your radio, antenna, and repeater connection are working properly.</li>
+<li><strong>Practice radio etiquette:</strong> Learn to communicate clearly and use proper radio procedures.</li>
+<li><strong>Build confidence:</strong> Get comfortable talking on the radio.</li>
+<li><strong>Promote radio fellowship:</strong> Meet local GMRS operators and build friendships.</li>
+<li><strong>Share information:</strong> Exchange news, updates, and information with other radio users.</li>
+</ul>
+<h3>Meet Net Control</h3>
+<p>Every organized net usually has one person acting as the host. This person is called <strong>Net Control</strong> or the <strong>Net Controller</strong>. Net Control opens and manages the net, explains its procedures, calls for check-ins, keeps conversations organized, and makes sure participants get a chance to speak.</p>
+<p>Most nets have their own procedures and rules. Listen to Net Control and follow the instructions for that particular net.</p>
+<h3>How Does a Net Work?</h3>
+<p class="subtitle">A typical net follows these four steps:</p>
+<svg class="diagram" viewBox="0 0 340 300" role="img" aria-label="Four steps in a GMRS net: Net Control opens, stations check in, participants take round-table turns, and Net Control closes the net">
+<rect x="2" y="2" width="336" height="296" rx="16" fill="#f2f7f3" stroke="#238746" stroke-width="3"/>
+<g font-family="system-ui, sans-serif" text-anchor="middle">
+<rect x="35" y="18" width="270" height="48" rx="10" fill="#176735"/><text x="170" y="39" font-size="14" font-weight="800" fill="#fff">1 · NET CONTROL OPENS</text><text x="170" y="55" font-size="10" fill="#fff">Welcome and instructions</text>
+<path d="M170 68v20m-6-7 6 7 6-7" fill="none" stroke="#238746" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="35" y="92" width="270" height="48" rx="10" fill="#e1f1e5" stroke="#238746" stroke-width="2"/><text x="170" y="113" font-size="14" font-weight="800" fill="#174c2a">2 · CHECK-INS</text><text x="170" y="129" font-size="10" fill="#174c2a">Call sign, name, area, and traffic</text>
+<path d="M170 142v20m-6-7 6 7 6-7" fill="none" stroke="#238746" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="35" y="166" width="270" height="48" rx="10" fill="#e1f1e5" stroke="#238746" stroke-width="2"/><text x="170" y="187" font-size="14" font-weight="800" fill="#174c2a">3 · ROUND TABLE</text><text x="170" y="203" font-size="10" fill="#174c2a">Each station gets a turn to speak</text>
+<path d="M170 216v20m-6-7 6 7 6-7" fill="none" stroke="#238746" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="35" y="240" width="270" height="48" rx="10" fill="#176735"/><text x="170" y="261" font-size="14" font-weight="800" fill="#fff">4 · NET CLOSED</text><text x="170" y="277" font-size="10" fill="#fff">Repeater returns to normal use</text>
+</g></svg>
+<h3>1. The Net Opens</h3>
+<p>At the scheduled time, Net Control announces that the net is beginning and explains any special instructions. The repeater is being used to conduct the net, so participants should avoid interrupting unless they have urgent or emergency traffic.</p>
+<h3>2. Check-Ins</h3>
+<p>Net Control asks stations to check in. When it is your turn, clearly and slowly provide:</p>
+<ul><li>Your GMRS call sign.</li><li>Your name.</li><li>Your general location, such as your city or county.</li><li>Whether you have any <strong>traffic</strong> to share.</li></ul>
+<p><strong>What does traffic mean?</strong> In radio terminology, traffic means you have something to share or discuss, such as an announcement, question, update, or interesting news. It is perfectly fine to check in with no traffic.</p>
+<h3>3. The Round Table</h3>
+<p>After everyone has had a chance to check in, Net Control recognizes the participating stations. The net usually moves into a round-table format, giving each person a turn to speak and share with the group.</p>
+<p>When you finish, hand the conversation back to Net Control so they can recognize the next participant. Speak clearly, keep transmissions reasonably brief, and give others a chance to participate.</p>
+<h3>4. Closing the Net</h3>
+<p>Once everyone has had an opportunity to speak, Net Control makes any final announcements and officially closes the net. The repeater then returns to normal use, subject to its regular operating procedures.</p>
+<p class="note">Net Control coordinates use of the repeater during the net; the repeater is not technically locked or taken offline for other users. Urgent or emergency traffic should always take priority.</p>
+<h3>New to GMRS Nets?</h3>
+<p>Don't be nervous about checking in! You do not need to be an experienced radio operator or have something special to talk about. Simply give your call sign, name, and general location. Listening is also a great way to learn.</p>
+<p><strong>The whole point is to practice, learn, and enjoy meeting other people in the GMRS community!</strong></p>
 </section>
 </main></body></html>
